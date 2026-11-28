@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { markGuess } from './shared/dailyword.js';
-import { dailyWordPoints, familyDay, placements, previousDay, previousMonth, standings } from './shared/scoring.js';
+import { dailyWordPoints, familyDay, familyStandings, placements, previousDay, previousMonth, standings } from './shared/scoring.js';
 
 test('markGuess basics and repeated letters', () => {
   assert.equal(markGuess('crane', 'crane'), 'ccccc');
@@ -50,4 +50,28 @@ test('standings split daily boards', async () => {
   assert.deepEqual(standings([], daily, 'overall').map((r) => [r.uid, r.points]), [['a', 9], ['b', 5]]);
   assert.deepEqual(standings([], daily, 'dailyWord').map((r) => [r.uid, r.points]), [['a', 5]]);
   assert.deepEqual(standings([], daily, 'dailyTarget').map((r) => [r.uid, r.points, r.wins]), [['b', 5, 1], ['a', 4, 0]]);
+});
+
+test('family standings average only members who played', () => {
+  const rows = [
+    { uid: 'a', name: 'A', points: 40, games: 8 },
+    { uid: 'b', name: 'B', points: 20, games: 4 },
+    { uid: 'c', name: 'C', points: 6, games: 2 },
+    { uid: 'x', name: 'X', points: 25, games: 5 },
+    { uid: 'y', name: 'Y', points: 10, games: 2 },
+  ];
+  const fams = familyStandings(rows, [
+    { name: 'Big', uids: ['a', 'b', 'c', 'd'] }, // d never played: left out
+    { name: 'Small', uids: ['x', 'y'] },
+    { name: 'Empty', uids: ['z'] },
+  ]);
+  assert.deepEqual(fams.map((f) => [f.name, f.avg, f.players, f.size, f.total, f.place]), [
+    ['Big', 22, 3, 4, 66, 1],
+    ['Small', 17.5, 2, 2, 35, 2],
+    ['Empty', 0, 0, 1, 0, 3],
+  ]);
+  assert.deepEqual(fams[0].members.map((m) => m.uid), ['a', 'b', 'c']);
+  const tie = familyStandings([{ uid: 'a', name: 'A', points: 10, games: 1 }, { uid: 'b', name: 'B', points: 10, games: 1 }], [{ name: 'P', uids: ['a'] }, { name: 'Q', uids: ['b'] }]);
+  assert.deepEqual(tie.map((f) => f.place), [1, 1]);
+  assert.deepEqual(familyStandings(rows, undefined), []);
 });

@@ -70,6 +70,27 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Admins (e.g. GameMaster) are listed in meta/admins, set from the server only.
+    function isAdmin() {
+      let admins = /databases/$(database)/documents/meta/admins;
+      return isMember() && exists(admins) && request.auth.uid in get(admins).data.uids;
+    }
+    match /meta/admins {
+      allow read: if isMember();
+      allow write: if false;
+    }
+    // Which members belong to which family, for the Family Scoreboard. Admins edit it.
+    match /meta/families {
+      allow read: if isMember();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['list', 'updatedBy', 'updatedAt'])
+        && request.resource.data.list is list
+        && request.resource.data.list.size() <= 12
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     // One document per family member, keyed by their sign-in id.
     match /members/{uid} {
       allow read: if isMember() || (signedIn() && request.auth.uid == uid);

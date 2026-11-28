@@ -674,3 +674,16 @@ button.brand { background: none; border: none; padding: 0; font: inherit; font-w
 .pill { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px; padding: 0.45em 1em; font-weight: 600; min-height: 40px; }
 .nudge { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px dashed var(--gold); border-radius: var(--radius); color: var(--muted); padding: 0.7rem 0.9rem; margin-bottom: 1rem; font-size: 0.9rem; }
 .nudge span { color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Family standings on the Scoreboard */
+.families h3 { margin-top: 0; }
+.fam-list .who small { display: block; }
+.fam-list .fam-members { font-size: 0.8rem; margin-top: 0.15rem; }
+.fam-list .pts small { font-weight: 400; font-size: 0.75rem; }
+.families > .primary { margin-top: 0.6rem; }
+.fam-edit { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; margin: 0.6rem 0; display: grid; gap: 0.5rem; }
+.fam-edit-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
+.fam-edit-head input { width: 100%; box-sizing: border-box; }
+.fam-edit-head .link { white-space: nowrap; }
+.fam-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.fam-actions .spacer { flex: 1; }
