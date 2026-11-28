@@ -21,7 +21,9 @@ export function DailyWord({ member }: { member: Member }) {
   const day = familyDay(now);
   const [play, setPlay] = useState<MyPlay | null | undefined>(undefined);
   const [scores, setScores] = useState<Score[]>([]);
-  const [typed, setTyped] = useState('');
+  // One slot per box in the current row ('' = empty), plus which box is selected.
+  const [slots, setSlots] = useState<string[]>(() => Array(LENGTH).fill(''));
+  const [cursor, setCursor] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [shared, setShared] = useState(false);
@@ -60,9 +62,17 @@ export function DailyWord({ member }: { member: Member }) {
     return out;
   }, [guesses, marks]);
 
+  const typed = slots.join('');
+  const filled = slots.every((c) => c !== '');
+
+  function resetRow() {
+    setSlots(Array(LENGTH).fill(''));
+    setCursor(0);
+  }
+
   async function submit() {
     if (busy || done) return;
-    if (typed.length !== LENGTH) {
+    if (!filled) {
       setError('Five letters, please.');
       return;
     }
@@ -71,7 +81,7 @@ export function DailyWord({ member }: { member: Member }) {
     try {
       const res = await guessFn({ guess: typed });
       setPlay(res.data);
-      setTyped('');
+      resetRow();
     } catch (e) {
       const msg = (e as { message?: string }).message || '';
       setError(msg.includes('word list') ? 'Not in the word list.' : msg.includes('already') ? 'You already finished today.' : "Couldn't check that guess. Try again.");
@@ -84,8 +94,25 @@ export function DailyWord({ member }: { member: Member }) {
     if (done || busy) return;
     setError('');
     if (key === 'enter') submit();
-    else if (key === 'back') setTyped((t) => t.slice(0, -1));
-    else if (/^[a-z]$/.test(key)) setTyped((t) => (t.length < LENGTH ? t + key : t));
+    else if (key === 'back') {
+      // Clear the selected box; if it's already empty, step left and clear that one.
+      const at = slots[cursor] || cursor === 0 ? cursor : cursor - 1;
+      setSlots((s) => s.map((c, j) => (j === at ? '' : c)));
+      setCursor(at);
+    } else if (key === 'left') setCursor((c) => Math.max(0, c - 1));
+    else if (key === 'right') setCursor((c) => Math.min(LENGTH - 1, c + 1));
+    else if (/^[a-z]$/.test(key)) {
+      const next = slots.map((c, j) => (j === cursor ? key : c));
+      setSlots(next);
+      // Jump to the next empty box to the right, then wrap around; stay put if the row is full.
+      for (let k = 1; k < LENGTH; k++) {
+        const j = (cursor + k) % LENGTH;
+        if (!next[j]) {
+          setCursor(j);
+          return;
+        }
+      }
+    }
   }
 
   // Physical keyboard too (desktop, tablets with keyboards).
@@ -94,6 +121,8 @@ export function DailyWord({ member }: { member: Member }) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Enter') press('enter');
       else if (e.key === 'Backspace') press('back');
+      else if (e.key === 'ArrowLeft') press('left');
+      else if (e.key === 'ArrowRight') press('right');
       else if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toLowerCase());
     };
     window.addEventListener('keydown', onKey);
@@ -116,7 +145,7 @@ export function DailyWord({ member }: { member: Member }) {
 
   const rows = Array.from({ length: MAX }, (_, i) => {
     if (i < guesses.length) return { letters: guesses[i], marks: marks[i] };
-    if (i === guesses.length && !done) return { letters: typed, marks: '' };
+    if (i === guesses.length && !done) return { letters: '', marks: '', current: true };
     return { letters: '', marks: '' };
   });
   const others = scores.filter((s) => s.uid !== member.uid);
@@ -128,12 +157,25 @@ export function DailyWord({ member }: { member: Member }) {
         <h2 className="with-icon"><img src="/icons/daily-word.png" alt="" width="40" height="40" />Daily Word</h2>
         <span className="badge">{new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
       </header>
-      {!guesses.length && <p className="hint center-text">Guess today's 5-letter word in 6 tries. Everyone in the family gets the same word, and it changes at midnight Central.</p>}
+      {!guesses.length && <p className="hint center-text">Guess today's 5-letter word in 6 tries. Everyone in the family gets the same word, and it changes at midnight Central. Tap any box to put a letter there.</p>}
 
       <div className="dw-grid" aria-label="Your guesses">
         {rows.map((r, i) => (
           <div key={i} className="dw-row">
-            {Array.from({ length: LENGTH }, (_, j) => (
+            {'current' in r
+              ? slots.map((ch, j) => (
+                  <button
+                    key={j}
+                    type="button"
+                    className={`dw-tile pick ${ch ? 'typed' : ''} ${j === cursor ? 'sel' : ''}`}
+                    onClick={() => !busy && setCursor(j)}
+                    aria-label={`Box ${j + 1}${ch ? `, ${ch.toUpperCase()}` : ', empty'}`}
+                    aria-pressed={j === cursor}
+                  >
+                    {ch}
+                  </button>
+                ))
+              : Array.from({ length: LENGTH }, (_, j) => (
               <span key={j} className={`dw-tile ${r.marks[j] ?? ''} ${r.letters[j] && !r.marks ? 'typed' : ''}`}>
                 {r.letters[j] ?? ''}
               </span>
@@ -143,7 +185,7 @@ export function DailyWord({ member }: { member: Member }) {
       </div>
 
       {error && <p className="error center-text">{error}</p>}
-      {!done && !error && typed.length === LENGTH && !busy && <p className="hint center-text">Tap Enter to check your word.</p>}
+      {!done && !error && filled && !busy && <p className="hint center-text">Tap Enter to check your word.</p>}
 
       {done ? (
         <div className="card dw-done">
@@ -161,7 +203,7 @@ export function DailyWord({ member }: { member: Member }) {
           {ROWS.map((row, i) => (
             <div key={row} className="dw-keyrow">
               {i === 2 && (
-                <button className={`dw-key wide ${typed.length === LENGTH ? 'go' : ''}`} onClick={() => press('enter')} disabled={busy}>
+                <button className={`dw-key wide ${filled ? 'go' : ''}`} onClick={() => press('enter')} disabled={busy}>
                   {busy ? 'Checking…' : 'Enter'}
                 </button>
               )}
