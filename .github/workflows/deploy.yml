@@ -22,6 +22,7 @@ jobs:
       - run: npm run build
       - run: npm ci --prefix functions
       - run: npm test --prefix functions
+      - run: node --test scripts/whats-new.test.mjs
       - name: Write service account key
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -30,6 +31,10 @@ jobs:
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
         run: npx firebase deploy --only hosting,firestore:rules,functions --force --project family-games-portal --non-interactive
+      - name: Post "What's new" to the family chat (once per whats-new.json id)
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: node scripts/post-whats-new.mjs
       - name: Remove key
         if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"

@@ -17,6 +17,12 @@ Every push to `main` builds the site and deploys it, with the Firestore rules, t
 `FIREBASE_SERVICE_ACCOUNT`: the JSON key from Firebase console > Project settings >
 Service accounts > Generate new private key.
 
+## "What's new" posts
+After each deploy, the workflow posts `whats-new.json` to the family chat as **Family Games**,
+once per `id`. To announce an update, change both `id` (e.g. the date) and `text` (up to 1,000
+characters, line breaks with `\n`) in the same PR. Leave the file alone and nothing is posted.
+The last posted id is kept in Firestore at `meta/whatsNew`.
+
 ## Invites
 Invite codes are documents in the Firestore `invites` collection. Anyone with
 `https://family-games-portal.web.app/#/join/<code>` can join. Delete the document to stop new joins,

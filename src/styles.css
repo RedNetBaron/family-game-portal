@@ -162,6 +162,10 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outl
   border: 0;
   border-radius: 18px 18px 4px 18px;
 }
+.msg.announce { max-width: 92%; }
+.msg.announce .who { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; }
+.who-badge { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.msg.announce .bubble { border-color: var(--gold); border-radius: 18px; }
 .meta { font-size: 0.72rem; color: var(--muted); margin: 0.15rem 0.4rem 0; }
 .composer {
   display: flex;
