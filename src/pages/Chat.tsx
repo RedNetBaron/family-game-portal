@@ -17,6 +17,9 @@ import type { Member } from '../lib/useMember';
 import { useChampions } from './Scores';
 import { EVERYONE, findMentions, insertMention, mentionQuery, splitMentions, suggestions, type Person } from '../lib/mentions';
 
+/** Posts from the app itself (What's new, monthly champion) use this uid. */
+const ANNOUNCER_UID = 'family-games';
+
 type Message = {
   id: string;
   uid: string;
@@ -122,10 +125,11 @@ export function Chat({ member }: { member: Member }) {
         {messages.length === 0 && <li className="empty">No messages yet. Say hi!</li>}
         {messages.map((m) => {
           const mine = m.uid === member.uid;
+          const announce = m.uid === ANNOUNCER_UID;
           const tagged = !mine && !!m.mentions && (m.mentions.includes(member.uid) || m.mentions.includes(EVERYONE));
           return (
-            <li key={m.id} className={`msg${mine ? ' mine' : ''}${tagged ? ' tagged' : ''}`}>
-              {!mine && <span className="who">{m.name}{champ?.uid === m.uid ? ' 🏆' : ''}</span>}
+            <li key={m.id} className={`msg${mine ? ' mine' : ''}${tagged ? ' tagged' : ''}${announce ? ' announce' : ''}`}>
+              {!mine && <span className="who">{announce && <img src="/logo-badge.png" alt="" className="who-badge" />}{m.name}{champ?.uid === m.uid ? ' 🏆' : ''}</span>}
               {m.gameId ? (
                 <span className="bubble game-bubble">
                   🎲 {mine ? 'You' : m.name} {m.text}
