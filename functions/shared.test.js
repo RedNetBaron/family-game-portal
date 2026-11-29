@@ -11,6 +11,44 @@ test('markGuess basics and repeated letters', () => {
   assert.equal(markGuess('allee', 'apple'), 'cpaac');
 });
 
+test('word ladder: puzzles, checking and points', async () => {
+  const { createRequire } = await import('node:module');
+  const L = await import('./shared/ladder.js');
+  const lists = L.wordLists(createRequire(import.meta.url)('./shared/ladder-words.json'));
+  assert.equal(L.oneApart('cold', 'cord'), true);
+  assert.equal(L.oneApart('cold', 'cold'), false);
+  assert.equal(L.oneApart('cold', 'card'), false);
+  for (const len of L.LENGTHS) {
+    let seed = len * 7 + 1;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 5; i++) {
+      const p = L.makeLadder(lists, len, rand);
+      const [lo, hi] = L.PAR_RANGE[len];
+      assert.ok(p.par >= lo && p.par <= hi, `${p.start}->${p.end} par ${p.par}`);
+      assert.equal(L.parOf(lists, p.start, p.end), p.par);
+      const path = L.shortestLadder(lists, p.start, p.end);
+      assert.equal(path.length - 1, p.par);
+      path.slice(1).forEach((w, j) => assert.ok(lists.common[len].has(w) && L.oneApart(path[j], w)));
+      const r = L.replayLadder(lists, p.start, p.end, path.slice(1));
+      assert.deepEqual([r.solved, r.steps], [true, p.par]);
+    }
+  }
+  // cold > cord > card > ward > warm
+  const r = L.replayLadder(lists, 'cold', 'warm', ['cord', 'card', 'ward', 'warm', 'worm']);
+  assert.deepEqual(r, { words: ['cord', 'card', 'ward', 'warm'], solved: true, steps: 4 });
+  const bad = L.replayLadder(lists, 'cold', 'warm', ['cord', 'xqrd', 'ward']);
+  assert.deepEqual([bad.solved, bad.steps], [false, 1]);
+  assert.equal(L.replayLadder(lists, 'cold', 'warm', ['card']).steps, 0);
+  assert.deepEqual(L.decodeRound(L.encodeRound(['cord', 'card'], 12345.6)), { words: ['cord', 'card'], ms: 12346 });
+  assert.deepEqual(L.decodeRound(L.encodeRound([], null)), { words: [], ms: null });
+  assert.equal(L.roundPoints(true, 4, 4, 0, 60), 15);
+  assert.equal(L.roundPoints(true, 5, 4, 60000, 60), 7);
+  assert.equal(L.roundPoints(true, 9, 4, 30000, 60), 6);
+  assert.equal(L.roundPoints(false, 2, 4, null, 60), 0);
+  assert.deepEqual([4, 5, 6, 9].map((s) => L.dailyLadderPoints(true, s, 4)), [5, 4, 3, 2]);
+  assert.equal(L.dailyLadderPoints(false, 3, 4), 1);
+});
+
 test('placements with ties and solo games', () => {
   const p = placements([{ uid: 'a', name: 'A', score: 10 }, { uid: 'b', name: 'B', score: 10 }, { uid: 'c', name: 'C', score: 3 }, { uid: 'd', name: 'D', score: 1 }]);
   assert.deepEqual([p.a.place, p.b.place, p.c.place, p.d.place], [1, 1, 3, 4]);
@@ -50,42 +88,4 @@ test('standings split daily boards', async () => {
   assert.deepEqual(standings([], daily, 'overall').map((r) => [r.uid, r.points]), [['a', 9], ['b', 5]]);
   assert.deepEqual(standings([], daily, 'dailyWord').map((r) => [r.uid, r.points]), [['a', 5]]);
   assert.deepEqual(standings([], daily, 'dailyTarget').map((r) => [r.uid, r.points, r.wins]), [['b', 5, 1], ['a', 4, 0]]);
-});
-
-test('word ladder: puzzles, checking and points', async () => {
-  const { createRequire } = await import('node:module');
-  const L = await import('./shared/ladder.js');
-  const lists = L.wordLists(createRequire(import.meta.url)('./shared/ladder-words.json'));
-  assert.equal(L.oneApart('cold', 'cord'), true);
-  assert.equal(L.oneApart('cold', 'cold'), false);
-  assert.equal(L.oneApart('cold', 'card'), false);
-  for (const len of L.LENGTHS) {
-    let seed = len * 7 + 1;
-    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 5; i++) {
-      const p = L.makeLadder(lists, len, rand);
-      const [lo, hi] = L.PAR_RANGE[len];
-      assert.ok(p.par >= lo && p.par <= hi, `${p.start}->${p.end} par ${p.par}`);
-      assert.equal(L.parOf(lists, p.start, p.end), p.par);
-      const path = L.shortestLadder(lists, p.start, p.end);
-      assert.equal(path.length - 1, p.par);
-      path.slice(1).forEach((w, j) => assert.ok(lists.common[len].has(w) && L.oneApart(path[j], w)));
-      const r = L.replayLadder(lists, p.start, p.end, path.slice(1));
-      assert.deepEqual([r.solved, r.steps], [true, p.par]);
-    }
-  }
-  // cold > cord > card > ward > warm
-  const r = L.replayLadder(lists, 'cold', 'warm', ['cord', 'card', 'ward', 'warm', 'worm']);
-  assert.deepEqual(r, { words: ['cord', 'card', 'ward', 'warm'], solved: true, steps: 4 });
-  const bad = L.replayLadder(lists, 'cold', 'warm', ['cord', 'xqrd', 'ward']);
-  assert.deepEqual([bad.solved, bad.steps], [false, 1]);
-  assert.equal(L.replayLadder(lists, 'cold', 'warm', ['card']).steps, 0);
-  assert.deepEqual(L.decodeRound(L.encodeRound(['cord', 'card'], 12345.6)), { words: ['cord', 'card'], ms: 12346 });
-  assert.deepEqual(L.decodeRound(L.encodeRound([], null)), { words: [], ms: null });
-  assert.equal(L.roundPoints(true, 4, 4, 0, 60), 15);
-  assert.equal(L.roundPoints(true, 5, 4, 60000, 60), 7);
-  assert.equal(L.roundPoints(true, 9, 4, 30000, 60), 6);
-  assert.equal(L.roundPoints(false, 2, 4, null, 60), 0);
-  assert.deepEqual([4, 5, 6, 9].map((s) => L.dailyLadderPoints(true, s, 4)), [5, 4, 3, 2]);
-  assert.equal(L.dailyLadderPoints(false, 3, 4), 1);
 });

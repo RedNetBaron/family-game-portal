@@ -8,9 +8,9 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
-import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings } from './shared/scoring.js';
 import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
+import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 
 initializeApp();
 // Small family app: keep it to one instance so it can never fan out cost.
@@ -196,6 +196,39 @@ export const dailyTarget = onCall(async (req) => {
   throw new HttpsError('invalid-argument', 'Unknown action.');
 });
 
+/** 8 AM on the 1st: crown last month's champion, post the recap to the chat and ping everyone. */
+export const crownChampion = onSchedule({ schedule: '0 8 1 * *', timeZone: 'America/Chicago' }, async () => {
+  const month = previousMonth(familyMonth(Date.now()));
+  await crown(month);
+});
+
+async function crown(month) {
+  const [results, daily] = await Promise.all([
+    db.collection('results').where('month', '==', month).get(),
+    db.collection('dailyScores').where('month', '==', month).get(),
+  ]);
+  const rows = standings(results.docs.map((d) => d.data()), daily.docs.map((d) => d.data()));
+  if (!rows.length) return null;
+  const top = rows.slice(0, 3).map((r) => ({ uid: r.uid, name: r.name, points: r.points }));
+  await db.collection('champions').doc(month).set({ month, uid: top[0].uid, name: top[0].name, points: top[0].points, top, crownedAt: FieldValue.serverTimestamp() });
+  const others = top.slice(1).map((r, i) => `${i ? '3rd' : '2nd'} ${r.name} (${r.points})`).join(', ');
+  const text = `🏆 ${monthName(month)} champion: ${top[0].name} with ${top[0].points} points!${others ? ` ${others}.` : ''} New month, fresh start. Good luck!`;
+  await db.collection('messages').add({ uid: 'family-games', name: 'Family Games', text, createdAt: FieldValue.serverTimestamp() });
+  await send(recipients(await allTokens(), new Set()), { title: `${monthName(month)} champion: ${top[0].name}`, body: 'See the final standings in the Scores tab.', link: '/#/scores', tag: `champ-${month}` });
+  return top;
+}
+
+/** Chat @mentions: ping the tagged people (or the whole family for @everyone). */
+export const notifyMention = onDocumentCreated('messages/{id}', async (event) => {
+  const msg = event.data?.data();
+  if (!msg) return;
+  const push = mentionMessage(msg);
+  if (!push) return;
+  const tokens = (await allTokens()).filter((t) => t.uid !== msg.uid && (push.everyone || push.uids.includes(t.uid)));
+  const sent = await send(tokens.map((t) => t.token), push);
+  console.log(`mention in ${event.params.id}: ${sent} sent`);
+});
+
 /** Today's Daily Ladder (start, end, par), picked the first time anyone starts. Never readable by the app. */
 async function ladderFor(day) {
   const ref = db.collection('dailySecrets').doc(`wl_${day}`);
@@ -258,37 +291,4 @@ export const dailyLadder = onCall(async (req) => {
   }
 
   throw new HttpsError('invalid-argument', 'Unknown action.');
-});
-
-/** 8 AM on the 1st: crown last month's champion, post the recap to the chat and ping everyone. */
-export const crownChampion = onSchedule({ schedule: '0 8 1 * *', timeZone: 'America/Chicago' }, async () => {
-  const month = previousMonth(familyMonth(Date.now()));
-  await crown(month);
-});
-
-async function crown(month) {
-  const [results, daily] = await Promise.all([
-    db.collection('results').where('month', '==', month).get(),
-    db.collection('dailyScores').where('month', '==', month).get(),
-  ]);
-  const rows = standings(results.docs.map((d) => d.data()), daily.docs.map((d) => d.data()));
-  if (!rows.length) return null;
-  const top = rows.slice(0, 3).map((r) => ({ uid: r.uid, name: r.name, points: r.points }));
-  await db.collection('champions').doc(month).set({ month, uid: top[0].uid, name: top[0].name, points: top[0].points, top, crownedAt: FieldValue.serverTimestamp() });
-  const others = top.slice(1).map((r, i) => `${i ? '3rd' : '2nd'} ${r.name} (${r.points})`).join(', ');
-  const text = `🏆 ${monthName(month)} champion: ${top[0].name} with ${top[0].points} points!${others ? ` ${others}.` : ''} New month, fresh start. Good luck!`;
-  await db.collection('messages').add({ uid: 'family-games', name: 'Family Games', text, createdAt: FieldValue.serverTimestamp() });
-  await send(recipients(await allTokens(), new Set()), { title: `${monthName(month)} champion: ${top[0].name}`, body: 'See the final standings in the Scores tab.', link: '/#/scores', tag: `champ-${month}` });
-  return top;
-}
-
-/** Chat @mentions: ping the tagged people (or the whole family for @everyone). */
-export const notifyMention = onDocumentCreated('messages/{id}', async (event) => {
-  const msg = event.data?.data();
-  if (!msg) return;
-  const push = mentionMessage(msg);
-  if (!push) return;
-  const tokens = (await allTokens()).filter((t) => t.uid !== msg.uid && (push.everyone || push.uids.includes(t.uid)));
-  const sent = await send(tokens.map((t) => t.token), push);
-  console.log(`mention in ${event.params.id}: ${sent} sent`);
 });
