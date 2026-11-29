@@ -120,7 +120,6 @@ export function DailyTarget({ member }: { member: Member }) {
   }
 
   if (play === undefined) return <p className="center">Loading today's puzzle…</p>;
-  const others = scores.filter((s) => s.uid !== member.uid);
 
   return (
     <section className="lg">
@@ -193,25 +192,29 @@ export function DailyTarget({ member }: { member: Member }) {
       )}
 
       <div className="card">
-        <h3>Family today</h3>
-        {!others.length ? (
-          <p className="hint">Nobody else has finished yet.</p>
-        ) : !play?.done ? (
-          <p className="hint">
-            {others.length} {others.length === 1 ? 'person has' : 'people have'} finished. Their results show once you're done.
-          </p>
+        <h3>Today's scores</h3>
+        {!scores.length ? (
+          <p className="hint">Nobody has finished yet. Be the first!</p>
         ) : (
-          <ol className="lg-standings">
-            {others
-              .sort((a, b) => a.distance - b.distance || a.seconds - b.seconds)
-              .map((s) => (
-                <li key={s.uid}>
-                  <span className="who">{s.name}</span>
-                  <span className="hint">{s.distance === 0 ? `🎯 ${s.seconds}s` : `${s.best} (${s.distance} away)`}</span>
-                  <span className="pts">+{s.points}</span>
-                </li>
-              ))}
-          </ol>
+          <>
+            <ol className="lg-standings">
+              {[...scores]
+                .sort((a, b) => b.points - a.points || a.distance - b.distance || a.seconds - b.seconds)
+                .map((s, i, all) => (
+                  <li key={s.uid} className={s.uid === member.uid ? 'me' : ''}>
+                    <span className="place">{i > 0 && all[i - 1].points === s.points ? '' : `${i + 1}.`}</span>
+                    <span className="who">
+                      {s.uid === member.uid ? 'You' : s.name}{' '}
+                      {play?.done && (
+                        <small className="hint">{s.distance === 0 ? `🎯 ${s.seconds}s` : `${s.best} (${s.distance} away)`}</small>
+                      )}
+                    </span>
+                    <span className="pts">+{s.points}</span>
+                  </li>
+                ))}
+            </ol>
+            {!play?.done && <p className="hint">Finish today's puzzle to see how close everyone got.</p>}
+          </>
         )}
       </div>
     </section>

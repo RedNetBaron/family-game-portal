@@ -148,7 +148,6 @@ export function DailyWord({ member }: { member: Member }) {
     if (i === guesses.length && !done) return { letters: '', marks: '', current: true };
     return { letters: '', marks: '' };
   });
-  const others = scores.filter((s) => s.uid !== member.uid);
 
   return (
     <section className="dw">
@@ -219,23 +218,31 @@ export function DailyWord({ member }: { member: Member }) {
       )}
 
       <div className="card">
-        <h3>Family today</h3>
-        {!others.length ? (
-          <p className="hint">Nobody else has finished yet.</p>
-        ) : !done ? (
-          <p className="hint">{others.length} {others.length === 1 ? 'person has' : 'people have'} finished. Their results show once you're done.</p>
+        <h3>Today's scores</h3>
+        {!scores.length ? (
+          <p className="hint">Nobody has finished yet. Be the first!</p>
         ) : (
-          <ul className="dw-family">
-            {others
-              .sort((a, b) => Number(b.solved) - Number(a.solved) || a.guesses - b.guesses)
-              .map((s) => (
-                <li key={s.uid}>
-                  <span className="who">{s.name}</span>
-                  <span className="hint">{s.solved ? `${s.guesses}/${MAX}` : 'X'}{s.streak ? ` 🔥${s.streak}` : ''}</span>
-                  <span className="dw-mini">{s.pattern.map((m) => [...m].map((c) => EMOJI[c]).join('')).join('\n')}</span>
-                </li>
-              ))}
-          </ul>
+          <>
+            <ol className="lg-standings dw-scores">
+              {[...scores]
+                .sort((a, b) => b.points - a.points || Number(b.solved) - Number(a.solved) || a.guesses - b.guesses)
+                .map((s, i, all) => (
+                  <li key={s.uid} className={s.uid === member.uid ? 'me' : ''}>
+                    <span className="place">{i > 0 && all[i - 1].points === s.points ? '' : `${i + 1}.`}</span>
+                    <span className="who">
+                      {s.uid === member.uid ? 'You' : s.name}{' '}
+                      <small className="hint">
+                        {s.solved ? `${s.guesses}/${MAX}` : 'X'}
+                        {s.streak && s.streak > 1 ? ` · 🔥${s.streak}` : ''}
+                      </small>
+                      {done && <span className="dw-mini">{s.pattern.map((m) => [...m].map((c) => EMOJI[c]).join('')).join('\n')}</span>}
+                    </span>
+                    <span className="pts">+{s.points}</span>
+                  </li>
+                ))}
+            </ol>
+            {!done && <p className="hint">Finish today's word to see everyone's guess patterns.</p>}
+          </>
         )}
       </div>
     </section>
