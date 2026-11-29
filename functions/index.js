@@ -8,6 +8,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
+import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings } from './shared/scoring.js';
 import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
 
@@ -19,6 +20,8 @@ const db = getFirestore();
 const require = createRequire(import.meta.url);
 const VALID = new Set(require('./shared/dailyword-valid.json'));
 const ANSWERS = require('./shared/dailyword-answers.json');
+let ladderLists = null;
+const LADDER = () => (ladderLists ??= wordLists(require('./shared/ladder-words.json')));
 
 async function allTokens() {
   const snap = await db.collection('pushTokens').get();
@@ -187,6 +190,70 @@ export const dailyTarget = onCall(async (req) => {
       tx.set(playRef, { ...result, done: true, finishedAt: FieldValue.serverTimestamp() }, { merge: true });
       tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyTarget', solved: r.distance === 0, best: r.best, distance: r.distance, points, seconds, finishedAt: FieldValue.serverTimestamp() });
       return { ...result, numbers, target };
+    });
+  }
+
+  throw new HttpsError('invalid-argument', 'Unknown action.');
+});
+
+/** Today's Daily Ladder (start, end, par), picked the first time anyone starts. Never readable by the app. */
+async function ladderFor(day) {
+  const ref = db.collection('dailySecrets').doc(`wl_${day}`);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists) return { start: snap.get('start'), end: snap.get('end'), par: snap.get('par') };
+    const p = makeLadder(LADDER(), LADDER_LENGTH);
+    tx.set(ref, { ...p, createdAt: FieldValue.serverTimestamp() });
+    return p;
+  });
+}
+
+/**
+ * Daily Ladder. action 'start' starts your 3-minute clock and returns today's start and end words;
+ * action 'submit' checks your ladder on the server and records your score.
+ */
+export const dailyLadder = onCall(async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const member = await db.collection('members').doc(uid).get();
+  if (!member.exists) throw new HttpsError('permission-denied', 'Family members only.');
+  const now = Date.now();
+  const today = familyDay(now);
+  const name = member.get('name');
+
+  if (req.data?.action === 'start') {
+    const puzzle = await ladderFor(today);
+    const playRef = db.collection('dailyPlays').doc(`wl_${today}_${uid}`);
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (play.exists) {
+        return { day: today, start: play.get('start'), end: play.get('end'), par: play.get('par'), startedAt: play.get('startedAt').toMillis(), serverNow: now, done: !!play.get('done') };
+      }
+      tx.set(playRef, { uid, name, day: today, game: 'dailyLadder', ...puzzle, startedAt: Timestamp.fromMillis(now), done: false });
+      return { day: today, ...puzzle, startedAt: now, serverNow: now, done: false };
+    });
+  }
+
+  if (req.data?.action === 'submit') {
+    // A round started just before midnight can finish just after it.
+    const day = req.data?.day === previousDay(today) ? previousDay(today) : today;
+    const words = Array.isArray(req.data?.words) ? req.data.words.slice(0, 50).map(String) : [];
+    const playRef = db.collection('dailyPlays').doc(`wl_${day}_${uid}`);
+    const scoreRef = db.collection('dailyScores').doc(`wl_${day}_${uid}`);
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (!play.exists) throw new HttpsError('failed-precondition', 'Start the puzzle first.');
+      if (play.get('done')) throw new HttpsError('failed-precondition', 'You already finished today.');
+      const startedAt = play.get('startedAt').toMillis();
+      const late = now > startedAt + (LADDER_SECONDS + LADDER_GRACE) * 1000;
+      const { start, end, par } = play.data();
+      const r = replayLadder(LADDER(), start, end, late ? [] : words);
+      const points = dailyLadderPoints(r.solved, r.steps, par);
+      const seconds = Math.min(LADDER_SECONDS, Math.round((now - startedAt) / 1000));
+      const result = { words: r.words, solved: r.solved, steps: r.steps, points, seconds, late };
+      tx.set(playRef, { ...result, done: true, finishedAt: FieldValue.serverTimestamp() }, { merge: true });
+      tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyLadder', solved: r.solved, steps: r.steps, par, points, seconds, finishedAt: FieldValue.serverTimestamp() });
+      return { ...result, start, end, par };
     });
   }
 

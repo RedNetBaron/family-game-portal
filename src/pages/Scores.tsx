@@ -31,6 +31,8 @@ const BOARDS = [
   { id: 'dailyTarget', label: GAME_LABELS.dailyTarget },
   { id: 'numberTarget', label: GAME_LABELS.numberTarget },
   { id: 'mathSprint', label: GAME_LABELS.mathSprint },
+  { id: 'dailyLadder', label: GAME_LABELS.dailyLadder },
+  { id: 'wordLadder', label: GAME_LABELS.wordLadder },
 ];
 
 function useMonthData(month: string) {
@@ -163,6 +165,7 @@ export function Scores({ member }: { member: Member }) {
           <li>Only your best {DAILY_GAME_CAP} games each day count, so more games don't automatically win.</li>
           <li>Daily Word: solved in 1–2 guesses = 5, 3 = 4, 4 = 3, 5–6 = 2, not solved = 1.</li>
           <li>Daily Target: exact = 5, within 5 = 4, within 10 = 3, within 25 = 2, anything else = 1.</li>
+          <li>Daily Ladder: fewest possible steps = 5, one more = 4, two more = 3, any longer = 2, not finished = 1.</li>
           <li>Points reset each month. The top player is crowned champion on the 1st.</li>
         </ul>
       </details>
