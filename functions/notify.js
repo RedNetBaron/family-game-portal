@@ -73,3 +73,21 @@ export function mentionMessage(msg) {
     uids: tags.filter((t) => t !== 'everyone'),
   };
 }
+
+/**
+ * Push for the author of a post someone replied to. Returns null when there is nobody to tell:
+ * no reply, replying to yourself or to a Family Games post, or the author is already pinged by an @mention.
+ */
+export function replyMessage(msg, announcerUid = 'family-games') {
+  const to = msg.replyTo && typeof msg.replyTo.uid === 'string' ? msg.replyTo.uid : '';
+  if (!to || to === msg.uid || to === announcerUid) return null;
+  const tags = Array.isArray(msg.mentions) ? msg.mentions : [];
+  if (tags.includes('everyone') || tags.includes(to)) return null;
+  return {
+    title: `${msg.name} replied to you`,
+    body: String(msg.text || '').slice(0, 140),
+    link: '/#/chat',
+    tag: 'chat',
+    uid: to,
+  };
+}
