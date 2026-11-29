@@ -4,6 +4,7 @@ import { openSettings } from './SettingsSheet';
 import type { Waiting } from '../lib/useWaiting';
 import { GAME_NAMES } from '../lib/useWaiting';
 import { useMenuView } from '../lib/useMenuView';
+import { useUpdateAvailable } from '../lib/useUpdateAvailable';
 
 const games: { name: string; blurb: string; href: string | null; icon: string }[] = [
   {
@@ -52,8 +53,18 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
 
 export function Games({ waiting }: { waiting: Waiting[]; uid: string }) {
   const [view] = useMenuView();
+  const updateReady = useUpdateAvailable();
   return (
     <section className="games">
+      {updateReady && (
+        <div className="card update-notice" role="status">
+          <strong>Update available</strong>
+          <p>A newer version of Family Games is out. Pull down on the page to refresh.</p>
+          <button type="button" className="link-btn" onClick={() => window.location.reload()}>
+            Or tap here to refresh
+          </button>
+        </div>
+      )}
       {waiting.length > 0 && (
         <div className="card your-turn">
           <h3>Waiting on you</h3>
