@@ -257,4 +257,3 @@ export const notifyMention = onDocumentCreated('messages/{id}', async (event) =>
   const sent = await send(tokens.map((t) => t.token), push);
   console.log(`mention in ${event.params.id}: ${sent} sent`);
 });
-
