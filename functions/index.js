@@ -7,7 +7,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
-import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints, keepSaved } from './shared/numbers.js';
+import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
 import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings } from './shared/scoring.js';
 import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
 
@@ -126,6 +126,9 @@ export const dailyGuess = onCall(async (req) => {
     return { guesses, marks, solved, done, answer: done ? answer : null, points: data.points ?? null, streak: data.streak ?? null };
   });
 });
+
+// Its own line so it doesn't touch the shared import block other changes edit.
+import { keepSaved } from './shared/numbers.js';
 
 /** Today's Daily Target numbers, picked the first time anyone starts. Never readable by the app. */
 async function targetFor(day) {
