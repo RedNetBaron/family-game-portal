@@ -8,7 +8,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
-import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings } from './shared/scoring.js';
+import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings, familyStandings } from './shared/scoring.js';
 import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
 
 initializeApp();
@@ -207,9 +207,14 @@ async function crown(month) {
   const rows = standings(results.docs.map((d) => d.data()), daily.docs.map((d) => d.data()));
   if (!rows.length) return null;
   const top = rows.slice(0, 3).map((r) => ({ uid: r.uid, name: r.name, points: r.points }));
-  await db.collection('champions').doc(month).set({ month, uid: top[0].uid, name: top[0].name, points: top[0].points, top, crownedAt: FieldValue.serverTimestamp() });
+  const families = familyStandings(rows, (await db.collection('meta').doc('families').get()).get('list') || []);
+  // A family only wins outright: no family title on a tie or with one family playing.
+  const famWin = families.length > 1 && families[0].players > 0 && families[1].place > 1 ? families[0] : null;
+  const family = famWin ? { name: famWin.name, avg: famWin.avg, players: famWin.players } : null;
+  await db.collection('champions').doc(month).set({ month, uid: top[0].uid, name: top[0].name, points: top[0].points, top, family, crownedAt: FieldValue.serverTimestamp() });
   const others = top.slice(1).map((r, i) => `${i ? '3rd' : '2nd'} ${r.name} (${r.points})`).join(', ');
-  const text = `🏆 ${monthName(month)} champion: ${top[0].name} with ${top[0].points} points!${others ? ` ${others}.` : ''} New month, fresh start. Good luck!`;
+  const famLine = family ? ` 👪 Family of the month: ${family.name}, averaging ${family.avg} points per player.` : '';
+  const text = `🏆 ${monthName(month)} champion: ${top[0].name} with ${top[0].points} points!${others ? ` ${others}.` : ''}${famLine} New month, fresh start. Good luck!`;
   await db.collection('messages').add({ uid: 'family-games', name: 'Family Games', text, createdAt: FieldValue.serverTimestamp() });
   await send(recipients(await allTokens(), new Set()), { title: `${monthName(month)} champion: ${top[0].name}`, body: 'See the final standings in the Scores tab.', link: '/#/scores', tag: `champ-${month}` });
   return top;

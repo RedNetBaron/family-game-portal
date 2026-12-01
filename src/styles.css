@@ -681,3 +681,15 @@ button.brand { background: none; border: none; padding: 0; font: inherit; font-w
 .update-notice strong { color: var(--gold); display: block; font-size: 1.05rem; }
 .update-notice p { margin: 0.35rem 0 0.5rem; }
 .update-notice button { background: none; border: 0; padding: 0; color: var(--gold); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Family standings on the Scoreboard */
+.families h3 { margin-top: 0; }
+.fam-list .who small { display: block; }
+.fam-list .fam-members { font-size: 0.8rem; margin-top: 0.15rem; }
+.fam-list .pts small { font-weight: 400; font-size: 0.75rem; }
+.families > .primary { margin-top: 0.6rem; }
+.fam-edit { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; margin: 0.6rem 0; display: grid; gap: 0.5rem; }
+.fam-edit-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
+.fam-edit-head input { width: 100%; box-sizing: border-box; }
+.fam-edit-head .link { white-space: nowrap; }
+.fam-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.fam-actions .spacer { flex: 1; }
