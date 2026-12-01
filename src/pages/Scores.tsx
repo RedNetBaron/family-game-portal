@@ -19,8 +19,9 @@ import {
 import { db } from '../lib/firebase';
 import type { Member } from '../lib/useMember';
 import { useNow } from '../lib/useNow';
+import { FamilyStandings } from './Families';
 
-type Champion = { month: string; uid: string; name: string; points: number };
+type Champion = { month: string; uid: string; name: string; points: number; family?: { name: string; avg: number } | null };
 
 const BOARDS = [
   { id: 'overall', label: 'Overall' },
@@ -31,6 +32,8 @@ const BOARDS = [
   { id: 'dailyTarget', label: GAME_LABELS.dailyTarget },
   { id: 'numberTarget', label: GAME_LABELS.numberTarget },
   { id: 'mathSprint', label: GAME_LABELS.mathSprint },
+  { id: 'dailyLadder', label: GAME_LABELS.dailyLadder },
+  { id: 'wordLadder', label: GAME_LABELS.wordLadder },
 ];
 
 function useMonthData(month: string) {
@@ -68,6 +71,7 @@ export function Scores({ member }: { member: Member }) {
   const lastChamp = champions.find((c) => c.month === previousMonth(thisMonth));
 
   const rows = results && daily ? standings(results, daily, board) : null;
+  const overall = results && daily ? (board === 'overall' ? rows : standings(results, daily)) : null;
   const today = familyDay(now);
   const streaks = (daily ?? [])
     .filter((d) => dailyGameOf(d) === 'dailyWord')
@@ -125,6 +129,8 @@ export function Scores({ member }: { member: Member }) {
         )}
       </div>
 
+      <FamilyStandings member={member} rows={overall} />
+
       {streaks.length > 0 && (
         <div className="card">
           <h3>🔥 Daily Word streaks</h3>
@@ -147,6 +153,7 @@ export function Scores({ member }: { member: Member }) {
             {champions.map((c) => (
               <li key={c.month}>
                 <strong>{monthName(c.month)} {c.month.slice(0, 4)}:</strong> {c.name} ({c.points} pts)
+                {c.family ? ` · 👪 ${c.family.name} (${c.family.avg} avg)` : ''}
               </li>
             ))}
           </ul>
@@ -160,9 +167,11 @@ export function Scores({ member }: { member: Member }) {
             Each finished game: 1st = {PLACE_POINTS[0]}, 2nd = {PLACE_POINTS[1]}, 3rd = {PLACE_POINTS[2]}, everyone else who played = {PLAY_POINTS}. Ties share the higher place.
           </li>
           <li>A game with only one player earns {PLAY_POINTS} point for playing.</li>
+          <li>Word Ladder: fewest possible steps = 10, one more = 7, two more = 5, longer = 3, plus up to 5 for speed. Daily Ladder: fewest possible = 5, one more = 4, two more = 3, longer = 2, not finished = 1.</li>
           <li>Only your best {DAILY_GAME_CAP} games each day count, so more games don't automatically win.</li>
           <li>Daily Word: solved in 1–2 guesses = 5, 3 = 4, 4 = 3, 5–6 = 2, not solved = 1.</li>
           <li>Daily Target: exact = 5, within 5 = 4, within 10 = 3, within 25 = 2, anything else = 1.</li>
+          <li>Family standings: a family's score is the average Overall points of its members who played that month. Members who didn't play aren't counted, so bigger families don't get an edge.</li>
           <li>Points reset each month. The top player is crowned champion on the 1st.</li>
         </ul>
       </details>

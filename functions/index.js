@@ -8,8 +8,9 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
-import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings } from './shared/scoring.js';
-import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
+import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings, familyStandings } from './shared/scoring.js';
+import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, replyMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
+import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 
 initializeApp();
 // Small family app: keep it to one instance so it can never fan out cost.
@@ -19,6 +20,8 @@ const db = getFirestore();
 const require = createRequire(import.meta.url);
 const VALID = new Set(require('./shared/dailyword-valid.json'));
 const ANSWERS = require('./shared/dailyword-answers.json');
+let ladderLists = null;
+const LADDER = () => (ladderLists ??= wordLists(require('./shared/ladder-words.json')));
 
 async function allTokens() {
   const snap = await db.collection('pushTokens').get();
@@ -67,6 +70,38 @@ export const remindTurns = onSchedule({ schedule: 'every 60 minutes', timeZone: 
     const sent = await send(recipients(tokens, game.players || {}), reminderMessage(d.id, game, REMIND_HOURS_BEFORE));
     console.log(`reminder for ${d.id}: ${sent} sent`);
   }
+});
+
+// Play counts (see usage.js). Kept in one block (import included) so other changes to this file merge cleanly.
+import { backfill, dailyPlayEvent, gamePlayEvent, isAdmin, recordPlay, usageRows } from './usage.js';
+
+/** Play counts: someone started a round of a game. */
+export const countGamePlay = onDocumentCreated('games/{gameId}/plays/{uid}', async (event) => {
+  const game = await db.collection('games').doc(event.params.gameId).get();
+  await recordPlay(db, FieldValue, gamePlayEvent(event.params.gameId, event.params.uid, game.data(), event.data?.data()));
+});
+
+/** Play counts: someone finished a daily puzzle. */
+export const countDailyPlay = onDocumentCreated('dailyScores/{id}', async (event) => {
+  await recordPlay(db, FieldValue, dailyPlayEvent(event.params.id, event.data?.data()));
+});
+
+/**
+ * Play counts for the admin. The first call also counts every game and daily
+ * puzzle already in the database (from before counting started).
+ */
+export const playCounts = onCall({ timeoutSeconds: 300 }, async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  if (!(await isAdmin(db, uid))) throw new HttpsError('permission-denied', 'Admins only.');
+  const meta = db.collection('meta').doc('usage');
+  if (!(await meta.get()).exists) {
+    const r = await backfill(db, FieldValue);
+    await meta.set({ backfilledAt: FieldValue.serverTimestamp(), ...r });
+    console.log(`play counts backfill: ${r.added} plays from ${r.games} games and ${r.daily} daily scores`);
+  }
+  const [usage, m] = await Promise.all([db.collection('usage').get(), meta.get()]);
+  return { rows: usageRows(usage.docs.map((d) => d.data())), since: m.get('backfilledAt')?.toMillis() ?? null };
 });
 
 /** Today's secret word, picked at random the first time anyone guesses. Never readable by the app. */
@@ -127,6 +162,9 @@ export const dailyGuess = onCall(async (req) => {
   });
 });
 
+// Its own line so it doesn't touch the shared import block other changes edit.
+import { keepSaved } from './shared/numbers.js';
+
 /** Today's Daily Target numbers, picked the first time anyone starts. Never readable by the app. */
 async function targetFor(day) {
   const ref = db.collection('dailySecrets').doc(`nt_${day}`);
@@ -165,27 +203,56 @@ export const dailyTarget = onCall(async (req) => {
     });
   }
 
+  // A round started just before midnight can finish just after it.
+  const day = req.data?.day === previousDay(today) ? previousDay(today) : today;
+  const steps = Array.isArray(req.data?.steps) ? req.data.steps.slice(0, 10).map(String) : [];
+  const playRef = db.collection('dailyPlays').doc(`dt_${day}_${uid}`);
+
+  if (req.data?.action === 'save') {
+    // Save my best so far and keep trying. Only a closer answer replaces it.
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (!play.exists) throw new HttpsError('failed-precondition', 'Start the puzzle first.');
+      if (play.get('done')) throw new HttpsError('failed-precondition', 'You already finished today.');
+      const startedAt = play.get('startedAt').toMillis();
+      if (now > startedAt + (DAILY_SECONDS + DAILY_GRACE_SECONDS) * 1000) throw new HttpsError('failed-precondition', 'Time is up.');
+      const r = replay(play.get('numbers'), play.get('target'), steps);
+      const prev = play.get('saved');
+      if (!r.steps.length || (prev && prev.distance <= r.distance)) return { saved: prev || null, replaced: false };
+      const saved = {
+        best: r.best,
+        distance: r.distance,
+        steps: r.steps.map((s) => `${s.a}${s.op}${s.b}`),
+        seconds: Math.min(DAILY_SECONDS, Math.round((now - startedAt) / 1000)),
+      };
+      tx.update(playRef, { saved });
+      return { saved, replaced: true };
+    });
+  }
+
   if (req.data?.action === 'submit') {
-    // A round started just before midnight can finish just after it.
-    const day = req.data?.day === previousDay(today) ? previousDay(today) : today;
-    const steps = Array.isArray(req.data?.steps) ? req.data.steps.slice(0, 10).map(String) : [];
-    const playRef = db.collection('dailyPlays').doc(`dt_${day}_${uid}`);
     const scoreRef = db.collection('dailyScores').doc(`dt_${day}_${uid}`);
     return db.runTransaction(async (tx) => {
       const play = await tx.get(playRef);
       if (!play.exists) throw new HttpsError('failed-precondition', 'Start the puzzle first.');
       if (play.get('done')) throw new HttpsError('failed-precondition', 'You already finished today.');
       const startedAt = play.get('startedAt').toMillis();
-      const late = now > startedAt + (DAILY_SECONDS + DAILY_GRACE_SECONDS) * 1000;
+      const tooLate = now > startedAt + (DAILY_SECONDS + DAILY_GRACE_SECONDS) * 1000;
       const numbers = play.get('numbers');
       const target = play.get('target');
-      const r = replay(numbers, target, late ? [] : steps);
-      const points = late ? PLAY_POINTS : dailyTargetPoints(r.distance);
-      const seconds = Math.min(DAILY_SECONDS, Math.round((now - startedAt) / 1000));
-      const kept = r.steps.map((s) => `${s.a}${s.op}${s.b}`);
-      const result = { best: r.best, distance: r.distance, points, seconds, steps: kept, late };
+      const r = replay(numbers, target, tooLate ? [] : steps);
+      // A saved best counts if it's at least as close, or if the final board came in too late.
+      const saved = play.get('saved') || null;
+      const fromSaved = keepSaved(r, saved, tooLate);
+      const late = tooLate && !fromSaved;
+      const best = fromSaved ? saved.best : r.best;
+      const distance = fromSaved ? saved.distance : r.distance;
+      const points = late ? PLAY_POINTS : dailyTargetPoints(distance);
+      const seconds = fromSaved ? saved.seconds : Math.min(DAILY_SECONDS, Math.round((now - startedAt) / 1000));
+      const kept = fromSaved ? saved.steps : r.steps.map((s) => `${s.a}${s.op}${s.b}`);
+      const result = { best, distance, points, seconds, steps: kept, late, fromSaved };
       tx.set(playRef, { ...result, done: true, finishedAt: FieldValue.serverTimestamp() }, { merge: true });
-      tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyTarget', solved: r.distance === 0, best: r.best, distance: r.distance, points, seconds, finishedAt: FieldValue.serverTimestamp() });
+      tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyTarget', solved: distance === 0, best, distance, points, seconds, finishedAt: FieldValue.serverTimestamp() });
       return { ...result, numbers, target };
     });
   }
@@ -207,21 +274,98 @@ async function crown(month) {
   const rows = standings(results.docs.map((d) => d.data()), daily.docs.map((d) => d.data()));
   if (!rows.length) return null;
   const top = rows.slice(0, 3).map((r) => ({ uid: r.uid, name: r.name, points: r.points }));
-  await db.collection('champions').doc(month).set({ month, uid: top[0].uid, name: top[0].name, points: top[0].points, top, crownedAt: FieldValue.serverTimestamp() });
+  const families = familyStandings(rows, (await db.collection('meta').doc('families').get()).get('list') || []);
+  // A family only wins outright: no family title on a tie or with one family playing.
+  const famWin = families.length > 1 && families[0].players > 0 && families[1].place > 1 ? families[0] : null;
+  const family = famWin ? { name: famWin.name, avg: famWin.avg, players: famWin.players } : null;
+  await db.collection('champions').doc(month).set({ month, uid: top[0].uid, name: top[0].name, points: top[0].points, top, family, crownedAt: FieldValue.serverTimestamp() });
   const others = top.slice(1).map((r, i) => `${i ? '3rd' : '2nd'} ${r.name} (${r.points})`).join(', ');
-  const text = `🏆 ${monthName(month)} champion: ${top[0].name} with ${top[0].points} points!${others ? ` ${others}.` : ''} New month, fresh start. Good luck!`;
+  const famLine = family ? ` 👪 Family of the month: ${family.name}, averaging ${family.avg} points per player.` : '';
+  const text = `🏆 ${monthName(month)} champion: ${top[0].name} with ${top[0].points} points!${others ? ` ${others}.` : ''}${famLine} New month, fresh start. Good luck!`;
   await db.collection('messages').add({ uid: 'family-games', name: 'Family Games', text, createdAt: FieldValue.serverTimestamp() });
   await send(recipients(await allTokens(), new Set()), { title: `${monthName(month)} champion: ${top[0].name}`, body: 'See the final standings in the Scores tab.', link: '/#/scores', tag: `champ-${month}` });
   return top;
 }
 
-/** Chat @mentions: ping the tagged people (or the whole family for @everyone). */
+/** Chat @mentions and replies: ping the tagged people (or the whole family for @everyone) and the replied-to author. */
 export const notifyMention = onDocumentCreated('messages/{id}', async (event) => {
   const msg = event.data?.data();
   if (!msg) return;
   const push = mentionMessage(msg);
-  if (!push) return;
-  const tokens = (await allTokens()).filter((t) => t.uid !== msg.uid && (push.everyone || push.uids.includes(t.uid)));
-  const sent = await send(tokens.map((t) => t.token), push);
-  console.log(`mention in ${event.params.id}: ${sent} sent`);
+  const reply = replyMessage(msg);
+  if (!push && !reply) return;
+  const all = await allTokens();
+  if (push) {
+    const tokens = all.filter((t) => t.uid !== msg.uid && (push.everyone || push.uids.includes(t.uid)));
+    const sent = await send(tokens.map((t) => t.token), push);
+    console.log(`mention in ${event.params.id}: ${sent} sent`);
+  }
+  if (reply) {
+    const sent = await send(all.filter((t) => t.uid === reply.uid).map((t) => t.token), reply);
+    console.log(`reply in ${event.params.id}: ${sent} sent`);
+  }
+});
+
+/** Today's Daily Ladder (start, end, par), picked the first time anyone starts. Never readable by the app. */
+async function ladderFor(day) {
+  const ref = db.collection('dailySecrets').doc(`wl_${day}`);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists) return { start: snap.get('start'), end: snap.get('end'), par: snap.get('par') };
+    const p = makeLadder(LADDER(), LADDER_LENGTH);
+    tx.set(ref, { ...p, createdAt: FieldValue.serverTimestamp() });
+    return p;
+  });
+}
+
+/**
+ * Daily Ladder. action 'start' starts your 3-minute clock and returns today's start and end words;
+ * action 'submit' checks your ladder on the server and records your score.
+ */
+export const dailyLadder = onCall(async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const member = await db.collection('members').doc(uid).get();
+  if (!member.exists) throw new HttpsError('permission-denied', 'Family members only.');
+  const now = Date.now();
+  const today = familyDay(now);
+  const name = member.get('name');
+
+  if (req.data?.action === 'start') {
+    const puzzle = await ladderFor(today);
+    const playRef = db.collection('dailyPlays').doc(`wl_${today}_${uid}`);
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (play.exists) {
+        return { day: today, start: play.get('start'), end: play.get('end'), par: play.get('par'), startedAt: play.get('startedAt').toMillis(), serverNow: now, done: !!play.get('done') };
+      }
+      tx.set(playRef, { uid, name, day: today, game: 'dailyLadder', ...puzzle, startedAt: Timestamp.fromMillis(now), done: false });
+      return { day: today, ...puzzle, startedAt: now, serverNow: now, done: false };
+    });
+  }
+
+  if (req.data?.action === 'submit') {
+    // A round started just before midnight can finish just after it.
+    const day = req.data?.day === previousDay(today) ? previousDay(today) : today;
+    const words = Array.isArray(req.data?.words) ? req.data.words.slice(0, 50).map(String) : [];
+    const playRef = db.collection('dailyPlays').doc(`wl_${day}_${uid}`);
+    const scoreRef = db.collection('dailyScores').doc(`wl_${day}_${uid}`);
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (!play.exists) throw new HttpsError('failed-precondition', 'Start the puzzle first.');
+      if (play.get('done')) throw new HttpsError('failed-precondition', 'You already finished today.');
+      const startedAt = play.get('startedAt').toMillis();
+      const late = now > startedAt + (LADDER_SECONDS + LADDER_GRACE) * 1000;
+      const { start, end, par } = play.data();
+      const r = replayLadder(LADDER(), start, end, late ? [] : words);
+      const points = dailyLadderPoints(r.solved, r.steps, par);
+      const seconds = Math.min(LADDER_SECONDS, Math.round((now - startedAt) / 1000));
+      const result = { words: r.words, solved: r.solved, steps: r.steps, points, seconds, late };
+      tx.set(playRef, { ...result, done: true, finishedAt: FieldValue.serverTimestamp() }, { merge: true });
+      tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyLadder', solved: r.solved, steps: r.steps, par, points, seconds, finishedAt: FieldValue.serverTimestamp() });
+      return { ...result, start, end, par };
+    });
+  }
+
+  throw new HttpsError('invalid-argument', 'Unknown action.');
 });

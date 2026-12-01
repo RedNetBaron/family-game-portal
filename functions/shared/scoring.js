@@ -17,10 +17,12 @@ export const GAME_LABELS = {
   numberTarget: 'Number Target',
   mathSprint: 'Math Sprint',
   dailyTarget: 'Daily Target',
+  wordLadder: 'Word Ladder',
+  dailyLadder: 'Daily Ladder',
 };
 
 /** Daily puzzles (scored by the server into dailyScores). Docs without a game field are Daily Word. */
-export const DAILY_GAMES = ['dailyWord', 'dailyTarget'];
+export const DAILY_GAMES = ['dailyWord', 'dailyTarget', 'dailyLadder'];
 export const dailyGameOf = (d) => d.game || 'dailyWord';
 
 /** 'YYYY-MM-DD' in the family's time zone. */
@@ -126,4 +128,34 @@ export function standings(results, daily, board = 'overall') {
     r.place = i > 0 && rows[i - 1].points === r.points ? rows[i - 1].place : i + 1;
   });
   return rows;
+}
+
+/**
+ * Family standings: each family's score is the average points of its members who
+ * played this month, so a bigger family doesn't win just by having more people.
+ * Members with no plays are left out of the average. `families` is the
+ * meta/families list: [{ name, uids: [...] }]. Ties share the higher place.
+ */
+export function familyStandings(rows, families = []) {
+  const byUid = new Map(rows.filter((r) => r.games > 0).map((r) => [r.uid, r]));
+  const list = families
+    .filter((f) => f && f.name && Array.isArray(f.uids) && f.uids.length)
+    .map((f) => {
+      const members = f.uids.map((uid) => byUid.get(uid)).filter(Boolean).sort((a, b) => b.points - a.points);
+      const total = members.reduce((s, m) => s + m.points, 0);
+      const players = members.length;
+      return {
+        name: f.name,
+        size: f.uids.length,
+        players,
+        total,
+        avg: players ? Math.round((total / players) * 10) / 10 : 0,
+        members: members.map((m) => ({ uid: m.uid, name: m.name, points: m.points })),
+      };
+    })
+    .sort((a, b) => b.avg - a.avg || b.players - a.players || a.name.localeCompare(b.name));
+  list.forEach((f, i) => {
+    f.place = i > 0 && list[i - 1].avg === f.avg ? list[i - 1].place : i + 1;
+  });
+  return list;
 }

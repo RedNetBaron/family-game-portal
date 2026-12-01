@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { bestSolution, makePuzzle, reachable, replay, roundPoints, dailyTargetPoints } from '../../../functions/shared/numbers.js';
+import { bestSolution, makePuzzle, reachable, replay, roundPoints, dailyTargetPoints, keepSaved } from '../../../functions/shared/numbers.js';
 import { scoreNumberTarget } from './logic';
 
 // Every expression the solver gives evaluates to its value.
@@ -31,4 +31,11 @@ const s = scoreNumberTarget([{ numbers: [100, 75, 6, 4, 3, 2], target: 452 }], 6
   { uid: 'c', name: 'C', rounds: [] },
 ]);
 assert.deepEqual(s.map((x) => [x.uid, x.score]), [['a', 13], ['b', 0], ['c', 0]]);
+// Daily Target: a saved best counts when it's at least as close, or when the final board is late.
+assert.equal(keepSaved({ distance: 5 }, null, false), false);
+assert.equal(keepSaved({ distance: 5 }, { distance: 3 }, false), true);
+assert.equal(keepSaved({ distance: 3 }, { distance: 3 }, false), true);
+assert.equal(keepSaved({ distance: 0 }, { distance: 3 }, false), false);
+assert.equal(keepSaved({ distance: 0 }, { distance: 9 }, true), true);
+assert.equal(keepSaved({ distance: 0 }, undefined, true), false);
 console.log('number target logic ok');

@@ -1,7 +1,7 @@
 import { addDoc, collection, doc, onSnapshot, query, serverTimestamp, where, type Timestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { bestSolution, DAILY_SECONDS, OP_SYMBOL, parseStep } from '../../../functions/shared/numbers.js';
+import { bestSolution, DAILY_SECONDS, OP_SYMBOL, parseStep, replay } from '../../../functions/shared/numbers.js';
 import { familyDay } from '../../../functions/shared/scoring.js';
 import { db, functions } from '../../lib/firebase';
 import type { Member } from '../../lib/useMember';
@@ -19,10 +19,12 @@ type MyPlay = {
   seconds?: number;
   steps?: string[];
   late?: boolean;
+  fromSaved?: boolean;
+  saved?: { best: number; distance: number; steps: string[]; seconds: number };
 };
 type Score = { uid: string; name: string; game?: string; best: number; distance: number; points: number; seconds: number };
 
-const call = httpsCallable<{ action: 'start' | 'submit'; day?: string; steps?: string[] }, { serverNow?: number; startedAt?: number }>(functions, 'dailyTarget');
+const call = httpsCallable<{ action: 'start' | 'submit' | 'save'; day?: string; steps?: string[] }, { serverNow?: number; startedAt?: number }>(functions, 'dailyTarget');
 
 export function DailyTarget({ member }: { member: Member }) {
   const now = useNow(250);
@@ -96,6 +98,24 @@ export function DailyTarget({ member }: { member: Member }) {
     }
   }
 
+  // Shown right away while the save goes through; the server keeps whichever is closer.
+  const [pending, setPending] = useState<{ best: number; distance: number } | null>(null);
+  const serverSaved = play?.saved ?? null;
+  const saved = pending && (!serverSaved || pending.distance < serverSaved.distance) ? pending : serverSaved;
+
+  async function save(s: string[]) {
+    if (!play) return;
+    const r = replay(play.numbers, play.target, s);
+    setPending({ best: r.best, distance: r.distance });
+    try {
+      await call({ action: 'save', day, steps: s });
+    } catch {
+      setError("Couldn't save that one. Your current board will still count.");
+    } finally {
+      setPending(null);
+    }
+  }
+
   const startedAt = play?.startedAt ? play.startedAt.toMillis() - skew : null;
   const deadline = startedAt !== null ? startedAt + DAILY_SECONDS * 1000 : null;
   const left = deadline !== null ? Math.max(0, (deadline - now) / 1000) : DAILY_SECONDS;
@@ -138,7 +158,8 @@ export function DailyTarget({ member }: { member: Member }) {
           </p>
           <p className="hint">
             Tap a number, then + − × or ÷, then another number. The answer becomes a new number you can keep using. Whole
-            numbers only. Points: exact = 5, within 5 = 4, within 10 = 3, within 25 = 2, anything else = 1.
+            numbers only. Got a good one? Tap <strong>Save</strong> to keep it as your best and try for closer; your best
+            counts when time runs out. Points: exact = 5, within 5 = 4, within 10 = 3, within 25 = 2, anything else = 1.
           </p>
           <button className="primary" disabled={busy} onClick={start}>
             {busy ? 'Starting…' : 'Start my 2 minutes'}
@@ -151,7 +172,7 @@ export function DailyTarget({ member }: { member: Member }) {
             <div style={{ width: `${(left / DAILY_SECONDS) * 100}%` }} className={left < 15 ? 'urgent' : ''} />
           </div>
           {startedAt !== null && (
-            <NumberBoard numbers={play.numbers} target={play.target} startedAt={startedAt} onSteps={(s) => (steps.current = s)} onLock={submit} />
+            <NumberBoard numbers={play.numbers} target={play.target} startedAt={startedAt} onSteps={(s) => (steps.current = s)} onLock={submit} saved={saved} onSave={save} />
           )}
           <p className="tq-feedback">{busy || left <= 0 ? 'Checking your answer…' : `${Math.ceil(left)}s`}</p>
           {error && <p className="error center-text">{error}</p>}
@@ -170,6 +191,7 @@ export function DailyTarget({ member }: { member: Member }) {
                 : `You made ${play.best}, ${play.distance} away`}
           </h3>
           <p>+{play.points} {play.points === 1 ? 'point' : 'points'}</p>
+          {play.fromSaved && <p className="hint">⭐ Your saved best counted.</p>}
           {!!play.steps?.length && (
             <p className="hint">
               Your steps:{' '}

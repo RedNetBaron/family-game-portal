@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { markGuess } from './shared/dailyword.js';
-import { dailyWordPoints, familyDay, placements, previousDay, previousMonth, standings } from './shared/scoring.js';
+import { dailyWordPoints, familyDay, familyStandings, placements, previousDay, previousMonth, standings } from './shared/scoring.js';
 
 test('markGuess basics and repeated letters', () => {
   assert.equal(markGuess('crane', 'crane'), 'ccccc');
@@ -9,6 +9,44 @@ test('markGuess basics and repeated letters', () => {
   assert.equal(markGuess('speed', 'abide'), 'aapap');
   assert.equal(markGuess('lolly', 'hello'), 'apcca');
   assert.equal(markGuess('allee', 'apple'), 'cpaac');
+});
+
+test('word ladder: puzzles, checking and points', async () => {
+  const { createRequire } = await import('node:module');
+  const L = await import('./shared/ladder.js');
+  const lists = L.wordLists(createRequire(import.meta.url)('./shared/ladder-words.json'));
+  assert.equal(L.oneApart('cold', 'cord'), true);
+  assert.equal(L.oneApart('cold', 'cold'), false);
+  assert.equal(L.oneApart('cold', 'card'), false);
+  for (const len of L.LENGTHS) {
+    let seed = len * 7 + 1;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 5; i++) {
+      const p = L.makeLadder(lists, len, rand);
+      const [lo, hi] = L.PAR_RANGE[len];
+      assert.ok(p.par >= lo && p.par <= hi, `${p.start}->${p.end} par ${p.par}`);
+      assert.equal(L.parOf(lists, p.start, p.end), p.par);
+      const path = L.shortestLadder(lists, p.start, p.end);
+      assert.equal(path.length - 1, p.par);
+      path.slice(1).forEach((w, j) => assert.ok(lists.common[len].has(w) && L.oneApart(path[j], w)));
+      const r = L.replayLadder(lists, p.start, p.end, path.slice(1));
+      assert.deepEqual([r.solved, r.steps], [true, p.par]);
+    }
+  }
+  // cold > cord > card > ward > warm
+  const r = L.replayLadder(lists, 'cold', 'warm', ['cord', 'card', 'ward', 'warm', 'worm']);
+  assert.deepEqual(r, { words: ['cord', 'card', 'ward', 'warm'], solved: true, steps: 4 });
+  const bad = L.replayLadder(lists, 'cold', 'warm', ['cord', 'xqrd', 'ward']);
+  assert.deepEqual([bad.solved, bad.steps], [false, 1]);
+  assert.equal(L.replayLadder(lists, 'cold', 'warm', ['card']).steps, 0);
+  assert.deepEqual(L.decodeRound(L.encodeRound(['cord', 'card'], 12345.6)), { words: ['cord', 'card'], ms: 12346 });
+  assert.deepEqual(L.decodeRound(L.encodeRound([], null)), { words: [], ms: null });
+  assert.equal(L.roundPoints(true, 4, 4, 0, 60), 15);
+  assert.equal(L.roundPoints(true, 5, 4, 60000, 60), 7);
+  assert.equal(L.roundPoints(true, 9, 4, 30000, 60), 6);
+  assert.equal(L.roundPoints(false, 2, 4, null, 60), 0);
+  assert.deepEqual([4, 5, 6, 9].map((s) => L.dailyLadderPoints(true, s, 4)), [5, 4, 3, 2]);
+  assert.equal(L.dailyLadderPoints(false, 3, 4), 1);
 });
 
 test('placements with ties and solo games', () => {
@@ -50,4 +88,28 @@ test('standings split daily boards', async () => {
   assert.deepEqual(standings([], daily, 'overall').map((r) => [r.uid, r.points]), [['a', 9], ['b', 5]]);
   assert.deepEqual(standings([], daily, 'dailyWord').map((r) => [r.uid, r.points]), [['a', 5]]);
   assert.deepEqual(standings([], daily, 'dailyTarget').map((r) => [r.uid, r.points, r.wins]), [['b', 5, 1], ['a', 4, 0]]);
+});
+
+test('family standings average only members who played', () => {
+  const rows = [
+    { uid: 'a', name: 'A', points: 40, games: 8 },
+    { uid: 'b', name: 'B', points: 20, games: 4 },
+    { uid: 'c', name: 'C', points: 6, games: 2 },
+    { uid: 'x', name: 'X', points: 25, games: 5 },
+    { uid: 'y', name: 'Y', points: 10, games: 2 },
+  ];
+  const fams = familyStandings(rows, [
+    { name: 'Big', uids: ['a', 'b', 'c', 'd'] }, // d never played: left out
+    { name: 'Small', uids: ['x', 'y'] },
+    { name: 'Empty', uids: ['z'] },
+  ]);
+  assert.deepEqual(fams.map((f) => [f.name, f.avg, f.players, f.size, f.total, f.place]), [
+    ['Big', 22, 3, 4, 66, 1],
+    ['Small', 17.5, 2, 2, 35, 2],
+    ['Empty', 0, 0, 1, 0, 3],
+  ]);
+  assert.deepEqual(fams[0].members.map((m) => m.uid), ['a', 'b', 'c']);
+  const tie = familyStandings([{ uid: 'a', name: 'A', points: 10, games: 1 }, { uid: 'b', name: 'B', points: 10, games: 1 }], [{ name: 'P', uids: ['a'] }, { name: 'Q', uids: ['b'] }]);
+  assert.deepEqual(tie.map((f) => f.place), [1, 1]);
+  assert.deepEqual(familyStandings(rows, undefined), []);
 });

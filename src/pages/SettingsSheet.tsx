@@ -10,6 +10,8 @@ import {
 } from '../lib/notify';
 import { useMenuView } from '../lib/useMenuView';
 import { useInstallPrompt } from '../lib/installPrompt';
+import { useIsAdmin } from '../lib/useIsAdmin';
+import type { Member } from '../lib/useMember';
 
 const OPEN_EVENT = 'opensettings';
 
@@ -19,7 +21,7 @@ export function openSettings() {
 }
 
 /** Settings gear for the header, plus the sheet it opens. */
-export function SettingsButton({ uid }: { uid: string }) {
+export function SettingsButton({ member }: { member: Member }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const show = () => setOpen(true);
@@ -31,13 +33,15 @@ export function SettingsButton({ uid }: { uid: string }) {
       <button className="icon-btn" onClick={() => setOpen(true)} aria-label="Settings">
         <img src="/icons/settings.png" alt="" width="36" height="36" />
       </button>
-      {open && <SettingsSheet uid={uid} onClose={() => setOpen(false)} />}
+      {open && <SettingsSheet member={member} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function SettingsSheet({ uid, onClose }: { uid: string; onClose: () => void }) {
+function SettingsSheet({ member, onClose }: { member: Member; onClose: () => void }) {
+  const uid = member.uid;
   const [view, setView] = useMenuView();
+  const admin = useIsAdmin(member);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -67,6 +71,15 @@ function SettingsSheet({ uid, onClose }: { uid: string; onClose: () => void }) {
 
         <NotifySetting uid={uid} />
         <InstallSetting />
+        {admin && (
+          <section className="set-row">
+            <h4>📊 Play counts</h4>
+            <p className="hint">Admin only. How often each game gets played.</p>
+            <a className="pill" href="#/play-counts" onClick={onClose}>
+              See play counts
+            </a>
+          </section>
+        )}
       </div>
     </div>
   );

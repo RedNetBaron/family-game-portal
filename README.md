@@ -23,6 +23,13 @@ once per `id`. To announce an update, change both `id` (e.g. the date) and `text
 characters, line breaks with `\n`) in the same PR. Leave the file alone and nothing is posted.
 The last posted id is kept in Firestore at `meta/whatsNew`.
 
+## Families and admins
+The Scoreboard has a **Family standings** card: each family's score is the average Overall points
+of its members who played that month (members who didn't play aren't counted). Admins set up
+families right on that card ("Set up families" / "Edit families"). Admins are listed in Firestore
+at `meta/admins` (`uids` list). After a deploy, `scripts/seed-admins.mjs` makes the member named
+GameMaster the first admin if that document doesn't exist yet; add more uids in the Firebase console.
+
 ## Invites
 Invite codes are documents in the Firestore `invites` collection. Anyone with
 `https://family-games-portal.web.app/#/join/<code>` can join. Delete the document to stop new joins,

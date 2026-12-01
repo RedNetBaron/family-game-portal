@@ -28,8 +28,21 @@ type Message = {
   gameId?: string;
   mentions?: string[];
   reactions?: Record<string, string>;
+  replyTo?: ReplyTo;
   createdAt: Timestamp | null;
 };
+
+/** A copy of the post being answered, kept on the reply so it still reads if the original is deleted. */
+type ReplyTo = { id: string; uid: string; name: string; text: string };
+
+const SNIPPET = 140;
+
+/** One-line text for a post, as shown in a reply's quote. Game posts read the way their bubble does. */
+function snippet(m: Message): string {
+  const body = m.gameId ? `🎲 ${m.name} ${m.text}` : m.text;
+  const flat = body.replace(/\s+/g, ' ').trim();
+  return flat.length > SNIPPET ? flat.slice(0, SNIPPET - 1) + '…' : flat;
+}
 
 function timeLabel(ts: Timestamp | null): string {
   if (!ts) return 'sending…';
@@ -62,6 +75,23 @@ export function Chat({ member }: { member: Member }) {
   );
 
   const [picker, setPicker] = useState<string | null>(null);
+  const [replying, setReplying] = useState<Message | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  function startReply(m: Message) {
+    setPicker(null);
+    setReplying(m);
+    input.current?.focus();
+  }
+
+  /** Tapping a quote scrolls to the original post and briefly highlights it. */
+  function jumpTo(id: string) {
+    const el = document.getElementById(`msg-${id}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setFlash(id);
+    window.setTimeout(() => setFlash((f) => (f === id ? null : f)), 1600);
+  }
 
   function react(m: Message, emoji: string) {
     setPicker(null);
@@ -102,19 +132,26 @@ export function Chat({ member }: { member: Member }) {
     e.preventDefault();
     const body = text.trim();
     if (!body) return;
+    const target = replying;
     setText('');
+    setReplying(null);
     try {
       const mentions = findMentions(body, people).filter((u) => u !== member.uid);
+      const replyTo: ReplyTo | null = target
+        ? { id: target.id, uid: target.uid, name: target.name, text: snippet(target) }
+        : null;
       await addDoc(collection(db, 'messages'), {
         uid: member.uid,
         name: member.name,
         text: body.slice(0, 1000),
         ...(mentions.length ? { mentions } : {}),
+        ...(replyTo ? { replyTo } : {}),
         createdAt: serverTimestamp(),
       });
       setError('');
     } catch {
       setText(body);
+      setReplying(target);
       setError("Your message didn't send. Try again.");
     }
   }
@@ -128,19 +165,40 @@ export function Chat({ member }: { member: Member }) {
           const announce = m.uid === ANNOUNCER_UID;
           const tagged = !mine && !!m.mentions && (m.mentions.includes(member.uid) || m.mentions.includes(EVERYONE));
           return (
-            <li key={m.id} className={`msg${mine ? ' mine' : ''}${tagged ? ' tagged' : ''}${announce ? ' announce' : ''}`}>
+            <li
+              key={m.id}
+              id={`msg-${m.id}`}
+              className={`msg${mine ? ' mine' : ''}${tagged ? ' tagged' : ''}${announce ? ' announce' : ''}${flash === m.id ? ' flash' : ''}`}
+            >
               {!mine && <span className="who">{announce && <img src="/logo-badge.png" alt="" className="who-badge" />}{m.name}{champ?.uid === m.uid ? ' 🏆' : ''}</span>}
+              {m.replyTo && (
+                <button
+                  type="button"
+                  className="reply-quote"
+                  onClick={() => jumpTo(m.replyTo!.id)}
+                  aria-label={`Replying to ${m.replyTo.name}. Show the original post.`}
+                >
+                  <span className="reply-who">↩ {m.replyTo.uid === member.uid ? 'You' : m.replyTo.name}</span>
+                  <span className="reply-text">{m.replyTo.text}</span>
+                </button>
+              )}
               {m.gameId ? (
-                <span className="bubble game-bubble">
+                <span
+                  className="bubble game-bubble"
+                  role="button"
+                  tabIndex={0}
+                  aria-label="React or reply to this post"
+                  onClick={() => setPicker(picker === m.id ? null : m.id)}
+                >
                   🎲 {mine ? 'You' : m.name} {m.text}
-                  <a className="primary small" href={`#/game/${m.gameId}`}>Open game</a>
+                  <a className="primary small" href={`#/game/${m.gameId}`} onClick={(e) => e.stopPropagation()}>Open game</a>
                 </span>
               ) : (
                 <span
                   className="bubble"
                   role="button"
                   tabIndex={0}
-                  aria-label="React to this message"
+                  aria-label="React or reply to this message"
                   onClick={() => setPicker(picker === m.id ? null : m.id)}
                 >
                   {splitMentions(m.text, people).map((part, i) =>
@@ -155,12 +213,20 @@ export function Chat({ member }: { member: Member }) {
                 </span>
               )}
               {picker === m.id && (
-                <span className="react-bar" role="toolbar" aria-label="Reactions">
+                <span
+                  className="react-bar"
+                  role="toolbar"
+                  aria-label="React or reply"
+                  ref={(el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
+                >
                   {REACTIONS.map((e) => (
                     <button key={e} className={m.reactions?.[member.uid] === e ? 'on' : ''} onClick={() => react(m, e)} aria-label={`React ${e}`}>
                       {e}
                     </button>
                   ))}
+                  <button className="reply-btn" onClick={() => startReply(m)} aria-label="Reply">
+                    ↩ Reply
+                  </button>
                 </span>
               )}
               {m.reactions && Object.keys(m.reactions).length > 0 && (
@@ -207,12 +273,23 @@ export function Chat({ member }: { member: Member }) {
           ))}
         </ul>
       )}
+      {replying && (
+        <div className="reply-bar">
+          <button type="button" className="reply-bar-quote" onClick={() => jumpTo(replying.id)}>
+            <span className="reply-who">Replying to {replying.uid === member.uid ? 'yourself' : replying.name}</span>
+            <span className="reply-text">{snippet(replying)}</span>
+          </button>
+          <button type="button" className="reply-cancel" onClick={() => setReplying(null)} aria-label="Cancel reply">
+            ✕
+          </button>
+        </div>
+      )}
       <form className="composer" onSubmit={send}>
         <input
           ref={input}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Message (type @ to tag)"
+          placeholder={replying ? `Reply to ${replying.name}` : 'Message (type @ to tag)'}
           maxLength={1000}
           enterKeyHint="send"
         />

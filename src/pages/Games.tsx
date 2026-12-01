@@ -20,6 +20,12 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     icon: '/icons/daily-target.png',
   },
   {
+    name: 'Daily Ladder',
+    blurb: 'One word ladder a day for the whole family. Three minutes.',
+    href: '#/games/daily-ladder',
+    icon: '/icons/daily-ladder.png',
+  },
+  {
     name: 'Letter Grid',
     blurb: 'Find words in a grid of letters before time runs out.',
     href: '#/games/letter-grid',
@@ -30,6 +36,12 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     blurb: 'One letter, a list of categories. Fill them in fast.',
     href: '#/games/category-dash',
     icon: '/icons/category-dash.png',
+  },
+  {
+    name: 'Word Ladder',
+    blurb: 'Change one letter at a time to climb from one word to another.',
+    href: '#/games/word-ladder',
+    icon: '/icons/word-ladder.png',
   },
   {
     name: 'Family Trivia',
@@ -51,6 +63,12 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
   },
 ];
 
+const DAILY_LINKS: Record<string, string> = {
+  dailyWord: '#/games/daily-word',
+  dailyTarget: '#/games/daily-target',
+  dailyLadder: '#/games/daily-ladder',
+};
+
 export function Games({ waiting }: { waiting: Waiting[]; uid: string }) {
   const [view] = useMenuView();
   const updateReady = useUpdateAvailable();
@@ -71,7 +89,7 @@ export function Games({ waiting }: { waiting: Waiting[]; uid: string }) {
           <ul className="game-list">
             {waiting.map(({ game, kind, hoursLeft }) => (
               <li key={game.id}>
-                <a href={kind === 'daily' ? (game.type === 'dailyTarget' ? '#/games/daily-target' : '#/games/daily-word') : `#/game/${game.id}`}>
+                <a href={kind === 'daily' ? DAILY_LINKS[game.type] ?? '#/games/daily-word' : `#/game/${game.id}`}>
                   <span>
                     {GAME_NAMES[game.type] ?? 'Game'}
                     <small>{kind === 'daily' ? ' · today' : ` by ${game.createdByName}`}</small>

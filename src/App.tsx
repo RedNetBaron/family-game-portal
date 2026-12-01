@@ -12,10 +12,13 @@ import { LetterGridSetup } from './games/letterGrid/LetterGridSetup';
 import { Games } from './pages/Games';
 import { Scores } from './pages/Scores';
 import { LogoSheet } from './pages/LogoSheet';
+import { PlayCounts } from './pages/PlayCounts';
 import { DailyWord } from './games/dailyWord/DailyWord';
 import { DailyTarget } from './games/numberTarget/DailyTarget';
 import { NumberTargetSetup } from './games/numberTarget/NumberTargetSetup';
 import { MathSprintSetup } from './games/mathSprint/MathSprintSetup';
+import { WordLadderSetup } from './games/wordLadder/WordLadderSetup';
+import { DailyLadder } from './games/wordLadder/DailyLadder';
 import { Welcome } from './pages/Welcome';
 
 export function App() {
@@ -60,7 +63,7 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           Family Games
         </button>
         <div className="top-actions">
-          <SettingsButton uid={member.uid} />
+          <SettingsButton member={member} />
           <ProfileMenu name={member.name} />
         </div>
       </header>
@@ -71,6 +74,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <DailyWord member={member} />
         ) : hash === '#/games/daily-target' ? (
           <DailyTarget member={member} />
+        ) : hash === '#/games/daily-ladder' ? (
+          <DailyLadder member={member} />
         ) : tab === 'scores' ? (
           <Scores member={member} />
         ) : hash === '#/games/trivia' ? (
@@ -79,10 +84,14 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <NumberTargetSetup member={member} />
         ) : hash === '#/games/math-sprint' ? (
           <MathSprintSetup member={member} />
+        ) : hash === '#/games/word-ladder' ? (
+          <WordLadderSetup member={member} />
         ) : hash === '#/games/category-dash' ? (
           <CategoryDashSetup member={member} />
         ) : hash === '#/games/letter-grid' ? (
           <LetterGridSetup member={member} />
+        ) : hash === '#/play-counts' ? (
+          <PlayCounts member={member} />
         ) : tab === 'chat' ? (
           <Chat member={member} />
         ) : (

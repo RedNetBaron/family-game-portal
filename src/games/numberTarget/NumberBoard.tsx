@@ -12,11 +12,15 @@ type Props = {
   onSteps: (steps: string[]) => void;
   /** Lock in now (button, or automatically on an exact hit). */
   onLock: () => void;
+  /** Daily Target: your saved best so far (only a closer answer replaces it). */
+  saved?: { best: number; distance: number } | null;
+  /** Daily Target: save this board as your best so far, then clear it to keep trying. */
+  onSave?: (steps: string[]) => void;
 };
 
 const OPS: Op[] = ['+', '-', 'x', '/'];
 
-export function NumberBoard({ numbers, target, startedAt, onSteps, onLock }: Props) {
+export function NumberBoard({ numbers, target, startedAt, onSteps, onLock, saved, onSave }: Props) {
   const [steps, setSteps] = useState<UiStep[]>([]);
   const [first, setFirst] = useState<number | null>(null);
   const [op, setOp] = useState<Op | null>(null);
@@ -78,6 +82,19 @@ export function NumberBoard({ numbers, target, startedAt, onSteps, onLock }: Pro
     setOp(op === o ? null : o);
   }
 
+  // Lock in whichever is closer: this board or the saved best.
+  const lockValue = saved && saved.distance <= result.distance ? saved.best : result.best;
+  const canSave = steps.length > 0 && (!saved || result.distance < saved.distance);
+
+  function save() {
+    if (!onSave || !canSave || locked.current) return;
+    onSave(stored);
+    setSteps([]);
+    setFirst(null);
+    setOp(null);
+    setError('');
+  }
+
   const closest = result.distance === 0 ? 'Bullseye! 🎯' : `Closest: ${result.best} (${result.distance} away)`;
 
   return (
@@ -118,6 +135,22 @@ export function NumberBoard({ numbers, target, startedAt, onSteps, onLock }: Pro
           ))}
         </ol>
       )}
+      {onSave && (
+        <div className="nt-save">
+          <p className={`nt-saved ${saved ? 'on' : ''}`} aria-live="polite">
+            {saved ? (
+              <>
+                ⭐ Saved best: <strong>{saved.best}</strong> {saved.distance === 0 ? '🎯' : `(${saved.distance} away)`}
+              </>
+            ) : (
+              'Save a good answer, then keep trying for a closer one.'
+            )}
+          </p>
+          <button className="primary alt small" disabled={!canSave} onClick={save}>
+            {!steps.length ? 'Save & keep trying' : canSave ? `Save ${result.best} & keep trying` : 'Not closer than saved'}
+          </button>
+        </div>
+      )}
       <div className="nt-actions">
         <button className="link" disabled={!steps.length} onClick={() => { setSteps(steps.slice(0, -1)); setFirst(null); setOp(null); setError(''); }}>
           Undo
@@ -126,7 +159,7 @@ export function NumberBoard({ numbers, target, startedAt, onSteps, onLock }: Pro
           Start over
         </button>
         <button className="primary small" onClick={() => { locked.current = true; onLock(); }}>
-          Lock in {result.best}
+          Lock in {lockValue}
         </button>
       </div>
     </div>

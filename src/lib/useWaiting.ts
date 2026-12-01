@@ -13,6 +13,8 @@ export const GAME_NAMES: Record<string, string> = {
   numberTarget: 'Number Target',
   mathSprint: 'Math Sprint',
   dailyTarget: 'Daily Target',
+  wordLadder: 'Word Ladder',
+  dailyLadder: 'Daily Ladder',
 };
 
 /** A live lobby older than this is treated as abandoned. */
@@ -61,6 +63,11 @@ export function useWaiting(uid: string): Waiting[] {
     setTargetDone(null);
     return onSnapshot(doc(db, 'dailyScores', `dt_${day}_${uid}`), (s) => setTargetDone(s.exists()), () => setTargetDone(null));
   }, [day, uid]);
+  const [ladderDone, setLadderDone] = useState<boolean | null>(null);
+  useEffect(() => {
+    setLadderDone(null);
+    return onSnapshot(doc(db, 'dailyScores', `wl_${day}_${uid}`), (s) => setLadderDone(s.exists()), () => setLadderDone(null));
+  }, [day, uid]);
   const waiting = waitingFor(games, uid, now);
   if (dailyDone === false) {
     waiting.push({
@@ -72,6 +79,14 @@ export function useWaiting(uid: string): Waiting[] {
   if (targetDone === false) {
     waiting.push({
       game: { id: `daily-target-${day}`, type: 'dailyTarget', createdByName: 'today', mode: 'turns' } as BaseGame,
+      kind: 'daily',
+      hoursLeft: 0,
+    });
+  }
+
+  if (ladderDone === false) {
+    waiting.push({
+      game: { id: `daily-ladder-${day}`, type: 'dailyLadder', createdByName: 'today', mode: 'turns' } as BaseGame,
       kind: 'daily',
       hoursLeft: 0,
     });

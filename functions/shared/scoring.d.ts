@@ -19,3 +19,7 @@ export function monthName(month: string): string;
 export function placements(rows: { uid: string; name: string; score: number }[]): Record<string, Placement>;
 export function dailyWordPoints(solved: boolean, guesses: number): number;
 export function standings(results: GameResult[], daily: DailyScore[], board?: string): StandingRow[];
+
+export type Family = { name: string; uids: string[] };
+export type FamilyRow = { name: string; size: number; players: number; total: number; avg: number; place: number; members: { uid: string; name: string; points: number }[] };
+export function familyStandings(rows: StandingRow[], families?: Family[]): FamilyRow[];
