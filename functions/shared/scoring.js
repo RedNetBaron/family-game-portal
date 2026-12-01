@@ -17,10 +17,12 @@ export const GAME_LABELS = {
   numberTarget: 'Number Target',
   mathSprint: 'Math Sprint',
   dailyTarget: 'Daily Target',
+  wordLadder: 'Word Ladder',
+  dailyLadder: 'Daily Ladder',
 };
 
 /** Daily puzzles (scored by the server into dailyScores). Docs without a game field are Daily Word. */
-export const DAILY_GAMES = ['dailyWord', 'dailyTarget'];
+export const DAILY_GAMES = ['dailyWord', 'dailyTarget', 'dailyLadder'];
 export const dailyGameOf = (d) => d.game || 'dailyWord';
 
 /** 'YYYY-MM-DD' in the family's time zone. */
