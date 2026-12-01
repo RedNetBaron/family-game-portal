@@ -162,6 +162,9 @@ export const dailyGuess = onCall(async (req) => {
   });
 });
 
+// Its own line so it doesn't touch the shared import block other changes edit.
+import { keepSaved } from './shared/numbers.js';
+
 /** Today's Daily Target numbers, picked the first time anyone starts. Never readable by the app. */
 async function targetFor(day) {
   const ref = db.collection('dailySecrets').doc(`nt_${day}`);
@@ -200,27 +203,56 @@ export const dailyTarget = onCall(async (req) => {
     });
   }
 
+  // A round started just before midnight can finish just after it.
+  const day = req.data?.day === previousDay(today) ? previousDay(today) : today;
+  const steps = Array.isArray(req.data?.steps) ? req.data.steps.slice(0, 10).map(String) : [];
+  const playRef = db.collection('dailyPlays').doc(`dt_${day}_${uid}`);
+
+  if (req.data?.action === 'save') {
+    // Save my best so far and keep trying. Only a closer answer replaces it.
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (!play.exists) throw new HttpsError('failed-precondition', 'Start the puzzle first.');
+      if (play.get('done')) throw new HttpsError('failed-precondition', 'You already finished today.');
+      const startedAt = play.get('startedAt').toMillis();
+      if (now > startedAt + (DAILY_SECONDS + DAILY_GRACE_SECONDS) * 1000) throw new HttpsError('failed-precondition', 'Time is up.');
+      const r = replay(play.get('numbers'), play.get('target'), steps);
+      const prev = play.get('saved');
+      if (!r.steps.length || (prev && prev.distance <= r.distance)) return { saved: prev || null, replaced: false };
+      const saved = {
+        best: r.best,
+        distance: r.distance,
+        steps: r.steps.map((s) => `${s.a}${s.op}${s.b}`),
+        seconds: Math.min(DAILY_SECONDS, Math.round((now - startedAt) / 1000)),
+      };
+      tx.update(playRef, { saved });
+      return { saved, replaced: true };
+    });
+  }
+
   if (req.data?.action === 'submit') {
-    // A round started just before midnight can finish just after it.
-    const day = req.data?.day === previousDay(today) ? previousDay(today) : today;
-    const steps = Array.isArray(req.data?.steps) ? req.data.steps.slice(0, 10).map(String) : [];
-    const playRef = db.collection('dailyPlays').doc(`dt_${day}_${uid}`);
     const scoreRef = db.collection('dailyScores').doc(`dt_${day}_${uid}`);
     return db.runTransaction(async (tx) => {
       const play = await tx.get(playRef);
       if (!play.exists) throw new HttpsError('failed-precondition', 'Start the puzzle first.');
       if (play.get('done')) throw new HttpsError('failed-precondition', 'You already finished today.');
       const startedAt = play.get('startedAt').toMillis();
-      const late = now > startedAt + (DAILY_SECONDS + DAILY_GRACE_SECONDS) * 1000;
+      const tooLate = now > startedAt + (DAILY_SECONDS + DAILY_GRACE_SECONDS) * 1000;
       const numbers = play.get('numbers');
       const target = play.get('target');
-      const r = replay(numbers, target, late ? [] : steps);
-      const points = late ? PLAY_POINTS : dailyTargetPoints(r.distance);
-      const seconds = Math.min(DAILY_SECONDS, Math.round((now - startedAt) / 1000));
-      const kept = r.steps.map((s) => `${s.a}${s.op}${s.b}`);
-      const result = { best: r.best, distance: r.distance, points, seconds, steps: kept, late };
+      const r = replay(numbers, target, tooLate ? [] : steps);
+      // A saved best counts if it's at least as close, or if the final board came in too late.
+      const saved = play.get('saved') || null;
+      const fromSaved = keepSaved(r, saved, tooLate);
+      const late = tooLate && !fromSaved;
+      const best = fromSaved ? saved.best : r.best;
+      const distance = fromSaved ? saved.distance : r.distance;
+      const points = late ? PLAY_POINTS : dailyTargetPoints(distance);
+      const seconds = fromSaved ? saved.seconds : Math.min(DAILY_SECONDS, Math.round((now - startedAt) / 1000));
+      const kept = fromSaved ? saved.steps : r.steps.map((s) => `${s.a}${s.op}${s.b}`);
+      const result = { best, distance, points, seconds, steps: kept, late, fromSaved };
       tx.set(playRef, { ...result, done: true, finishedAt: FieldValue.serverTimestamp() }, { merge: true });
-      tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyTarget', solved: r.distance === 0, best: r.best, distance: r.distance, points, seconds, finishedAt: FieldValue.serverTimestamp() });
+      tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyTarget', solved: distance === 0, best, distance, points, seconds, finishedAt: FieldValue.serverTimestamp() });
       return { ...result, numbers, target };
     });
   }

@@ -179,4 +179,12 @@ export function dailyTargetPoints(distance) {
   return 1;
 }
 
+/**
+ * Daily Target: should the saved best count instead of the board turned in?
+ * Yes when it's at least as close (it was made earlier), or when the final board came in too late.
+ */
+export function keepSaved(current, saved, late) {
+  return !!saved && (late || saved.distance <= current.distance);
+}
+
 export const OP_SYMBOL = { '+': '+', '-': '−', x: '×', '/': '÷' };

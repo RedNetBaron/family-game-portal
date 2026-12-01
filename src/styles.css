@@ -590,6 +590,10 @@ button.brand { background: none; border: none; padding: 0; font: inherit; font-w
 .nt-tile.on { border-color: var(--gold); background: #4a3416; color: var(--gold); }
 .nt-tile.new { box-shadow: inset 0 0 0 2px #f5b54466; }
 .nt-tile.used { opacity: 0.25; border-style: dashed; }
+.nt-save { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; padding: 0.5rem 0.7rem; border: 1px dashed var(--line); border-radius: 10px; }
+.nt-saved { margin: 0; font-size: 0.9rem; color: var(--muted); flex: 1 1 10rem; }
+.nt-saved.on { color: var(--gold); font-weight: 600; }
+.nt-saved strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .nt-ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
 .nt-op {
   min-height: 54px;

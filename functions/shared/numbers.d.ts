@@ -17,3 +17,4 @@ export function stepString(a: number, op: Op, b: number, ms: number): string;
 export function replay(numbers: number[], target: number, steps: string[]): { best: number; distance: number; ms: number; steps: (Step & { value: number })[] };
 export function roundPoints(distance: number, ms: number, seconds: number): number;
 export function dailyTargetPoints(distance: number): number;
+export function keepSaved(current: { distance: number }, saved: { distance: number } | null | undefined, late: boolean): boolean;
