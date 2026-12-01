@@ -72,6 +72,38 @@ export const remindTurns = onSchedule({ schedule: 'every 60 minutes', timeZone: 
   }
 });
 
+// Play counts (see usage.js). Kept in one block (import included) so other changes to this file merge cleanly.
+import { backfill, dailyPlayEvent, gamePlayEvent, isAdmin, recordPlay, usageRows } from './usage.js';
+
+/** Play counts: someone started a round of a game. */
+export const countGamePlay = onDocumentCreated('games/{gameId}/plays/{uid}', async (event) => {
+  const game = await db.collection('games').doc(event.params.gameId).get();
+  await recordPlay(db, FieldValue, gamePlayEvent(event.params.gameId, event.params.uid, game.data(), event.data?.data()));
+});
+
+/** Play counts: someone finished a daily puzzle. */
+export const countDailyPlay = onDocumentCreated('dailyScores/{id}', async (event) => {
+  await recordPlay(db, FieldValue, dailyPlayEvent(event.params.id, event.data?.data()));
+});
+
+/**
+ * Play counts for the admin. The first call also counts every game and daily
+ * puzzle already in the database (from before counting started).
+ */
+export const playCounts = onCall({ timeoutSeconds: 300 }, async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  if (!(await isAdmin(db, uid))) throw new HttpsError('permission-denied', 'Admins only.');
+  const meta = db.collection('meta').doc('usage');
+  if (!(await meta.get()).exists) {
+    const r = await backfill(db, FieldValue);
+    await meta.set({ backfilledAt: FieldValue.serverTimestamp(), ...r });
+    console.log(`play counts backfill: ${r.added} plays from ${r.games} games and ${r.daily} daily scores`);
+  }
+  const [usage, m] = await Promise.all([db.collection('usage').get(), meta.get()]);
+  return { rows: usageRows(usage.docs.map((d) => d.data())), since: m.get('backfilledAt')?.toMillis() ?? null };
+});
+
 /** Today's secret word, picked at random the first time anyone guesses. Never readable by the app. */
 async function secretFor(day) {
   const ref = db.collection('dailySecrets').doc(day);
