@@ -18,6 +18,7 @@ export const GAME_LABELS = {
   mathSprint: 'Math Sprint',
   dailyTarget: 'Daily Target',
   wordLadder: 'Word Ladder',
+  wordGuess: 'Word Guess',
   dailyLadder: 'Daily Ladder',
 };
 

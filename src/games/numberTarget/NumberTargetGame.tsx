@@ -56,7 +56,7 @@ export function NumberTargetGame({ gameId, member }: { gameId: string; member: M
   return (
     <section className="lg">
       <header className="lg-head">
-        <a href="#/games/number-target" className="link">‹ Number Target</a>
+        <a href="#/games" className="link">‹ Games</a>
         <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
         <span className="badge">
           {roundsText} · {game.perRound}s

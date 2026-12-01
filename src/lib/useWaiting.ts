@@ -14,6 +14,7 @@ export const GAME_NAMES: Record<string, string> = {
   mathSprint: 'Math Sprint',
   dailyTarget: 'Daily Target',
   wordLadder: 'Word Ladder',
+  wordGuess: 'Word Guess',
   dailyLadder: 'Daily Ladder',
 };
 

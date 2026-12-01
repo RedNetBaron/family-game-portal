@@ -7,6 +7,7 @@ export const GAME_NAMES = {
   numberTarget: 'Number Target',
   mathSprint: 'Math Sprint',
   wordLadder: 'Word Ladder',
+  wordGuess: 'Word Guess',
 };
 
 /** How long before a take-turns game closes we remind people who haven't played. */

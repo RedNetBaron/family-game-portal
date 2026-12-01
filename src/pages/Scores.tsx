@@ -34,7 +34,11 @@ const BOARDS = [
   { id: 'mathSprint', label: GAME_LABELS.mathSprint },
   { id: 'dailyLadder', label: GAME_LABELS.dailyLadder },
   { id: 'wordLadder', label: GAME_LABELS.wordLadder },
+  { id: 'wordGuess', label: GAME_LABELS.wordGuess },
 ];
+
+/** Games no longer on the Games tab: their board shows only in months that have their scores. */
+const RETIRED = ['numberTarget'];
 
 function useMonthData(month: string) {
   const [results, setResults] = useState<GameResult[] | null>(null);
@@ -94,7 +98,7 @@ export function Scores({ member }: { member: Member }) {
 
       <div className="card">
         <div className="chips small">
-          {BOARDS.map((b) => (
+          {BOARDS.filter((b) => !RETIRED.includes(b.id) || board === b.id || results?.some((r) => r.type === b.id)).map((b) => (
             <button key={b.id} className={board === b.id ? 'chip on' : 'chip'} onClick={() => setBoard(b.id)}>
               {b.label}
             </button>

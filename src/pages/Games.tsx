@@ -26,6 +26,12 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     icon: '/icons/daily-ladder.png',
   },
   {
+    name: 'Word Guess',
+    blurb: 'Daily Word, anytime. A fresh mystery word every round. Six guesses.',
+    href: '#/games/word-guess',
+    icon: '/icons/word-guess.png',
+  },
+  {
     name: 'Letter Grid',
     blurb: 'Find words in a grid of letters before time runs out.',
     href: '#/games/letter-grid',
@@ -48,12 +54,6 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     blurb: 'Multiple-choice questions with a family scoreboard.',
     href: '#/games/trivia',
     icon: '/icons/trivia.png',
-  },
-  {
-    name: 'Number Target',
-    blurb: 'Six numbers, one target. Use + − × ÷ to get as close as you can.',
-    href: '#/games/number-target',
-    icon: '/icons/number-target.png',
   },
   {
     name: 'Math Sprint',
