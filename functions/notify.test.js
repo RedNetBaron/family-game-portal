@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dueForReminder, mentionMessage, newGameMessage, recipients, reminderMessage } from './notify.js';
+import { dueForReminder, mentionMessage, replyMessage, newGameMessage, recipients, reminderMessage } from './notify.js';
 
 test('live game message', () => {
   const m = newGameMessage('g1', { type: 'trivia', mode: 'live', createdByName: 'Anna' });
@@ -44,4 +44,16 @@ test('mention message', () => {
   assert.equal(m.title, 'Brian mentioned you');
   assert.deepEqual(m.uids, ['a1']);
   assert.equal(mentionMessage({ name: 'Brian', text: '@everyone', mentions: ['everyone'] }).everyone, true);
+});
+
+test('reply message pings the replied-to author once', () => {
+  const base = { uid: 'b1', name: 'Brian', text: 'Nice score!', replyTo: { id: 'm1', uid: 'a1', name: 'Anna', text: 'hi' } };
+  const r = replyMessage(base);
+  assert.equal(r.title, 'Brian replied to you');
+  assert.equal(r.uid, 'a1');
+  assert.equal(replyMessage({ ...base, replyTo: undefined }), null);
+  assert.equal(replyMessage({ ...base, replyTo: { ...base.replyTo, uid: 'b1' } }), null);
+  assert.equal(replyMessage({ ...base, replyTo: { ...base.replyTo, uid: 'family-games' } }), null);
+  assert.equal(replyMessage({ ...base, mentions: ['a1'] }), null);
+  assert.equal(replyMessage({ ...base, mentions: ['everyone'] }), null);
 });

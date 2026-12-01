@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
 import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings, familyStandings } from './shared/scoring.js';
-import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
+import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, replyMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
 import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 
 initializeApp();
@@ -223,15 +223,23 @@ async function crown(month) {
   return top;
 }
 
-/** Chat @mentions: ping the tagged people (or the whole family for @everyone). */
+/** Chat @mentions and replies: ping the tagged people (or the whole family for @everyone) and the replied-to author. */
 export const notifyMention = onDocumentCreated('messages/{id}', async (event) => {
   const msg = event.data?.data();
   if (!msg) return;
   const push = mentionMessage(msg);
-  if (!push) return;
-  const tokens = (await allTokens()).filter((t) => t.uid !== msg.uid && (push.everyone || push.uids.includes(t.uid)));
-  const sent = await send(tokens.map((t) => t.token), push);
-  console.log(`mention in ${event.params.id}: ${sent} sent`);
+  const reply = replyMessage(msg);
+  if (!push && !reply) return;
+  const all = await allTokens();
+  if (push) {
+    const tokens = all.filter((t) => t.uid !== msg.uid && (push.everyone || push.uids.includes(t.uid)));
+    const sent = await send(tokens.map((t) => t.token), push);
+    console.log(`mention in ${event.params.id}: ${sent} sent`);
+  }
+  if (reply) {
+    const sent = await send(all.filter((t) => t.uid === reply.uid).map((t) => t.token), reply);
+    console.log(`reply in ${event.params.id}: ${sent} sent`);
+  }
 });
 
 /** Today's Daily Ladder (start, end, par), picked the first time anyone starts. Never readable by the app. */

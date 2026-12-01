@@ -108,11 +108,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // A reply keeps a short copy of the post it answers.
+    function validReplyTo(r) {
+      return r is map
+        && r.keys().hasOnly(['id', 'uid', 'name', 'text'])
+        && r.id is string && r.id.size() <= 40
+        && r.uid is string && r.uid.size() <= 128
+        && r.name is string && r.name.size() <= 60
+        && r.text is string && r.text.size() <= 200;
+    }
+
     // The single family group chat.
     match /messages/{id} {
       allow read: if isMember();
       allow create: if isMember()
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt', 'gameId', 'mentions'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt', 'gameId', 'mentions', 'replyTo'])
+        && (!('replyTo' in request.resource.data) || validReplyTo(request.resource.data.replyTo))
         && (!('gameId' in request.resource.data) || request.resource.data.gameId is string)
         && (!('mentions' in request.resource.data)
             || (request.resource.data.mentions is list && request.resource.data.mentions.size() <= 30))
