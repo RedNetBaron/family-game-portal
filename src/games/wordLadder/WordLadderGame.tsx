@@ -9,6 +9,7 @@ import { ladderText } from './LadderBoard';
 import { LadderRunner } from './LadderRunner';
 import { roundResult, scoreWordLadder } from './logic';
 import { useLadderLists } from './words';
+import { Loading, GameMissing } from '../../components/Loading';
 
 export function WordLadderGame({ gameId, member }: { gameId: string; member: Member }) {
   const game = useGame<Game>(gameId);
@@ -16,8 +17,8 @@ export function WordLadderGame({ gameId, member }: { gameId: string; member: Mem
   const lists = useLadderLists();
   const now = useNow(500);
 
-  if (game === undefined || myPlay === undefined || !lists) return <p className="center">Loading game…</p>;
-  if (game === null) return <p className="center">This game doesn't exist anymore.</p>;
+  if (game === undefined || myPlay === undefined || !lists) return <Loading text="Loading game" />;
+  if (game === null) return <GameMissing />;
 
   const endsAt = ms(game.endsAt);
   const startAt = ms(game.startAt);
@@ -87,7 +88,7 @@ function PlayRound({ game, member, play, deadline, lists }: { game: Game; member
     submitPlay(game.id, member.uid, rounds).catch(() => undefined);
   }, [game.id, member.uid]);
 
-  if (!play) return <p className="center">Starting…</p>;
+  if (!play) return <Loading text="Starting" />;
   return <LadderRunner lists={lists} puzzles={game.puzzles} perRound={game.perRound} deadline={deadline} initial={play.words} onRound={onRound} onFinish={onFinish} />;
 }
 
@@ -95,7 +96,7 @@ function Results({ game, member, lists }: { game: Game; member: Member; lists: W
   const plays = usePlays(game.id);
   const now = useNow(1000);
   const ways = useMemo(() => game.puzzles.map((p) => shortestLadder(lists, p.start, p.end)), [game.puzzles, lists]);
-  if (!plays) return <p className="center">Loading results…</p>;
+  if (!plays) return <Loading text="Loading results" />;
 
   const done = plays.filter((p) => p.submittedAt);
   const endsAt = ms(game.endsAt);

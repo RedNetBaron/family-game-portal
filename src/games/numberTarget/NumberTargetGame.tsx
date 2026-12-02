@@ -7,14 +7,15 @@ import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, use
 import type { NumberTargetGame as Game } from './api';
 import { roundResult, scoreNumberTarget } from './logic';
 import { NumberRunner } from './NumberRunner';
+import { Loading, GameMissing } from '../../components/Loading';
 
 export function NumberTargetGame({ gameId, member }: { gameId: string; member: Member }) {
   const game = useGame<Game>(gameId);
   const myPlay = useMyPlay(gameId, member.uid);
   const now = useNow(500);
 
-  if (game === undefined || myPlay === undefined) return <p className="center">Loading game…</p>;
-  if (game === null) return <p className="center">This game doesn't exist anymore.</p>;
+  if (game === undefined || myPlay === undefined) return <Loading text="Loading game" />;
+  if (game === null) return <GameMissing />;
 
   const endsAt = ms(game.endsAt);
   const startAt = ms(game.startAt);
@@ -83,7 +84,7 @@ function PlayRound({ game, member, play, deadline }: { game: Game; member: Membe
     submitPlay(game.id, member.uid, rounds).catch(() => undefined);
   }, [game.id, member.uid]);
 
-  if (!play) return <p className="center">Starting…</p>;
+  if (!play) return <Loading text="Starting" />;
   return <NumberRunner puzzles={game.puzzles} perRound={game.perRound} deadline={deadline} initial={play.words} onRound={onRound} onFinish={onFinish} />;
 }
 
@@ -91,7 +92,7 @@ function Results({ game, member }: { game: Game; member: Member }) {
   const plays = usePlays(game.id);
   const now = useNow(1000);
   const solutions = useMemo(() => game.puzzles.map((p) => bestSolution(p.numbers, p.target)), [game.puzzles]);
-  if (!plays) return <p className="center">Loading results…</p>;
+  if (!plays) return <Loading text="Loading results" />;
 
   const done = plays.filter((p) => p.submittedAt);
   const endsAt = ms(game.endsAt);

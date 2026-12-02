@@ -6,6 +6,8 @@ import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { formatDuration, MAX_SECONDS, MIN_SECONDS } from '../letterGrid/logic';
 import { beginPlay, closeNow, joinLobby, startLiveGame, type BaseGame, type Mode, type Play } from './api';
+import { Celebrate } from './Celebrate';
+import { cue } from '../../lib/feedback';
 
 export const ms = (t: { toMillis(): number } | null | undefined) => (t ? t.toMillis() : null);
 
@@ -247,6 +249,8 @@ export function Lobby({ game, member, joined, what }: { game: BaseGame; member: 
 }
 
 export function Countdown({ seconds }: { seconds: number }) {
+  useEffect(() => cue('tick'), [seconds]);
+  useEffect(() => () => cue('go'), []);
   return (
     <div className="lg-countdown">
       <p>Get ready…</p>
@@ -310,5 +314,5 @@ export function useRecordResult(game: BaseGame, over: boolean, rows: { uid: stri
 /** Component form of useRecordResult, so it can sit in JSX after early returns. */
 export function RecordResult({ game, over, rows }: { game: BaseGame; over: boolean; rows: { uid: string; name: string; score: number }[] }) {
   useRecordResult(game, over, rows);
-  return null;
+  return <Celebrate gameId={game.id} over={over} rows={rows} />;
 }

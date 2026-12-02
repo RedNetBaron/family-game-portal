@@ -4,6 +4,7 @@ import { familyMonth, GAME_LABELS, monthName, previousMonth } from '../../functi
 import { functions } from '../lib/firebase';
 import { useIsAdmin } from '../lib/useIsAdmin';
 import type { Member } from '../lib/useMember';
+import { Loading } from '../components/Loading';
 
 type Row = {
   type: string;
@@ -74,7 +75,7 @@ export function PlayCounts({ member }: { member: Member }) {
       {error ? (
         <p className="error">{error}</p>
       ) : !data ? (
-        <p className="center">Loading… (the first time can take a minute while past games are counted)</p>
+        <Loading text="Counting games (the first time can take a minute)" slowAfter={60000} />
       ) : (
         <div className="card">
           <ul className="pc-list">

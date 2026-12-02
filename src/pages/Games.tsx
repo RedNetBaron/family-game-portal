@@ -5,6 +5,7 @@ import type { Waiting } from '../lib/useWaiting';
 import { GAME_NAMES } from '../lib/useWaiting';
 import { useMenuView } from '../lib/useMenuView';
 import { useUpdateAvailable } from '../lib/useUpdateAvailable';
+import { StreakBadge } from '../components/StreakBadge';
 
 const games: { name: string; blurb: string; href: string | null; icon: string }[] = [
   {
@@ -69,7 +70,7 @@ const DAILY_LINKS: Record<string, string> = {
   dailyLadder: '#/games/daily-ladder',
 };
 
-export function Games({ waiting }: { waiting: Waiting[]; uid: string }) {
+export function Games({ waiting, uid }: { waiting: Waiting[]; uid: string }) {
   const [view] = useMenuView();
   const updateReady = useUpdateAvailable();
   return (
@@ -101,6 +102,7 @@ export function Games({ waiting }: { waiting: Waiting[]; uid: string }) {
           </ul>
         </div>
       )}
+      <StreakBadge uid={uid} nudge />
       <NotifyNudge />
       <h2 className="menu-title">Pick a game</h2>
       <ul className={`game-menu ${view}`}>

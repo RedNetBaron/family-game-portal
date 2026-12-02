@@ -3,6 +3,7 @@ import type { Member } from '../../lib/useMember';
 import { ModeButtons, RecentGames, TimerChoice } from '../common/Phases';
 import { createGame, type Game, type Mode } from './api';
 import { DEFAULT_SIZE, formatDuration, SIZES, TIMER_PRESETS } from './logic';
+import { HowToLink } from '../../components/HowToPlay';
 
 export function LetterGridSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -30,6 +31,7 @@ export function LetterGridSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/letter-grid.png" alt="" width="40" height="40" />Letter Grid</h2>
+        <HowToLink game="letter-grid" />
       </header>
       <article className="card game">
         <h3>New game</h3>

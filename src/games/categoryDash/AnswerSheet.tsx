@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTimeCues } from '../../lib/feedback';
 
 type Props = {
   letter: string;
@@ -16,6 +17,7 @@ export function AnswerSheet({ letter, categories, deadline, initial, onChange, o
   answersRef.current = answers;
   const finished = useRef(false);
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
+  useTimeCues(left, true);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);

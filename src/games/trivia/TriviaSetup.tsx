@@ -6,6 +6,7 @@ import { createTriviaGame, type TriviaGame } from './api';
 import { MAX_PER_QUESTION, MIN_PER_QUESTION, PER_QUESTION_PRESETS, QUESTION_COUNTS, roundSeconds } from './logic';
 import { BANK, CATEGORIES, type Category } from './questions';
 import { formatDuration } from '../letterGrid/logic';
+import { HowToLink } from '../../components/HowToPlay';
 
 export function TriviaSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -45,6 +46,7 @@ export function TriviaSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/trivia.png" alt="" width="40" height="40" />Family Trivia</h2>
+        <HowToLink game="trivia" />
       </header>
       <article className="card game">
         <h3>New game</h3>

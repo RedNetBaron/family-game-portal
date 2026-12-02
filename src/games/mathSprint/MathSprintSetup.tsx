@@ -4,6 +4,7 @@ import type { Mode } from '../common/api';
 import { ModeButtons, RecentGames } from '../common/Phases';
 import { createMathSprintGame, type MathSprintGame } from './api';
 import { LEVELS, MAX_SECONDS, MIN_SECONDS, TIMER_PRESETS, type Level } from './logic';
+import { HowToLink } from '../../components/HowToPlay';
 
 export const timeLabel = (s: number) => (s < 60 || s % 60 ? `${s} sec` : `${s / 60} min`);
 
@@ -36,6 +37,7 @@ export function MathSprintSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/math-sprint.png" alt="" width="40" height="40" />Math Sprint</h2>
+        <HowToLink game="math-sprint" />
       </header>
       <article className="card game">
         <h3>New game</h3>

@@ -12,6 +12,8 @@ import { useMenuView } from '../lib/useMenuView';
 import { useInstallPrompt } from '../lib/installPrompt';
 import { useIsAdmin } from '../lib/useIsAdmin';
 import type { Member } from '../lib/useMember';
+import { cue } from '../lib/feedback';
+import { setPrefs, usePrefs, type TextSize } from '../lib/prefs';
 
 const OPEN_EVENT = 'opensettings';
 
@@ -69,6 +71,8 @@ function SettingsSheet({ member, onClose }: { member: Member; onClose: () => voi
           </div>
         </section>
 
+        <TextSizeSetting />
+        <SoundSetting />
         <NotifySetting uid={uid} />
         <InstallSetting />
         {admin && (
@@ -165,6 +169,63 @@ function InstallSetting() {
           Open your browser's menu and pick <strong>Install app</strong> or <strong>Add to Home screen</strong>.
         </p>
       )}
+    </section>
+  );
+}
+
+const SIZES: { id: TextSize; label: string }[] = [
+  { id: 'standard', label: 'Standard' },
+  { id: 'large', label: 'Large' },
+  { id: 'xl', label: 'Largest' },
+];
+
+function TextSizeSetting() {
+  const { textSize } = usePrefs();
+  return (
+    <section className="set-row">
+      <h4>🔠 Text size</h4>
+      <div className="seg three" role="radiogroup" aria-label="Text size">
+        {SIZES.map((s) => (
+          <button key={s.id} role="radio" aria-checked={textSize === s.id} className={`size-${s.id} ${textSize === s.id ? 'on' : ''}`} onClick={() => setPrefs({ textSize: s.id })}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <p className="hint">Makes words and buttons bigger all through the app. Game boards stay the same size.</p>
+    </section>
+  );
+}
+
+function SoundSetting() {
+  const { sound, vibrate } = usePrefs();
+  return (
+    <section className="set-row">
+      <h4>🔊 Sounds and vibration</h4>
+      <label className="switch-row">
+        <span>Sounds</span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={sound}
+          onChange={(e) => {
+            setPrefs({ sound: e.target.checked });
+            if (e.target.checked) cue('good');
+          }}
+        />
+      </label>
+      <label className="switch-row">
+        <span>Vibration</span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={vibrate}
+          onChange={(e) => {
+            setPrefs({ vibrate: e.target.checked });
+            if (e.target.checked) cue('good');
+          }}
+        />
+      </label>
+      <p className="hint">Little clicks and buzzes on taps, timers and wins. On iPhone, sounds follow the ring/silent switch.</p>
     </section>
   );
 }

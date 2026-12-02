@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { encodeRound, REVEAL_SECONDS, shortestLadder, type Ladder, type WordLists } from '../../../functions/shared/ladder.js';
 import { ladderText, LadderBoard } from './LadderBoard';
 import { roundResult } from './logic';
+import { useTimeCues } from '../../lib/feedback';
+import { Loading } from '../../components/Loading';
 
 type Props = {
   lists: WordLists;
@@ -54,6 +56,7 @@ export function LadderRunner({ lists, puzzles, perRound, deadline, initial, onRo
   }
 
   const left = Math.max(0, perRound - (now - roundStart) / 1000);
+  useTimeCues(left, !revealing && index < puzzles.length);
 
   useEffect(() => {
     if (!revealing && left <= 0 && index < puzzles.length) lock(null);
@@ -68,7 +71,7 @@ export function LadderRunner({ lists, puzzles, perRound, deadline, initial, onRo
   const p = puzzles[Math.min(index, puzzles.length - 1)];
   const oneWay = useMemo(() => (revealing ? shortestLadder(lists, p.start, p.end) : null), [revealing, p, lists]);
 
-  if (index >= puzzles.length) return <p className="center">Turning in your ladders…</p>;
+  if (index >= puzzles.length) return <Loading text="Turning in your ladders" />;
 
   const score = rounds.reduce((s, r, i) => s + roundResult(lists, puzzles[i], r, perRound).points, 0);
   const mine = revealing ? roundResult(lists, p, rounds[index], perRound) : null;

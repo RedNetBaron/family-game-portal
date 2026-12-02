@@ -2,6 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+import { installTapFeedback } from './lib/feedback';
+import { applyTextSize } from './lib/prefs';
+
+applyTextSize();
+installTapFeedback();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
