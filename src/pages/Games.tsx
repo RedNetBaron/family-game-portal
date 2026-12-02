@@ -62,6 +62,12 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     href: '#/games/math-sprint',
     icon: '/icons/math-sprint.png',
   },
+  {
+    name: 'Memory Poker',
+    blurb: 'Memorize 16 cards, then pick 2 face down to make the best poker hand.',
+    href: '#/games/memory-poker',
+    icon: '/icons/memory-poker.png',
+  },
 ];
 
 const DAILY_LINKS: Record<string, string> = {

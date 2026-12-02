@@ -35,6 +35,7 @@ const BOARDS = [
   { id: 'dailyLadder', label: GAME_LABELS.dailyLadder },
   { id: 'wordLadder', label: GAME_LABELS.wordLadder },
   { id: 'wordGuess', label: GAME_LABELS.wordGuess },
+  { id: 'memoryPoker', label: GAME_LABELS.memoryPoker },
 ];
 
 /** Games no longer on the Games tab: their board shows only in months that have their scores. */

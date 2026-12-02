@@ -217,7 +217,7 @@ export function CloseEarly({ game, member }: { game: BaseGame; member: Member })
   );
 }
 
-export function Lobby({ game, member, joined, what }: { game: BaseGame; member: Member; joined: boolean; what: string }) {
+export function Lobby({ game, member, joined, what, minPlayers = 1 }: { game: BaseGame; member: Member; joined: boolean; what: string; minPlayers?: number }) {
   const [busy, setBusy] = useState(false);
   const isHost = game.createdBy === member.uid;
   const names = Object.values(game.players);
@@ -239,8 +239,9 @@ export function Lobby({ game, member, joined, what }: { game: BaseGame; member: 
           Join this round
         </button>
       )}
+      {isHost && names.length < minPlayers && <p className="hint">This game needs at least {minPlayers} players.</p>}
       {isHost && (
-        <button className="primary" disabled={busy} onClick={() => { setBusy(true); startLiveGame(game).finally(() => setBusy(false)); }}>
+        <button className="primary" disabled={busy || names.length < minPlayers} onClick={() => { setBusy(true); startLiveGame(game).finally(() => setBusy(false)); }}>
           Start ({names.length} {names.length === 1 ? 'player' : 'players'})
         </button>
       )}

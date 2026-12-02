@@ -198,6 +198,17 @@ service cloud.firestore {
         && d.words.size() <= 10;
     }
 
+    function validMemoryPoker(d) {
+      return d.type == 'memoryPoker'
+        && d.look in [20, 30, 45]
+        && d.pick in [15, 30, 600]
+        && d.seconds == d.look + d.pick
+        && d.cards is list
+        && d.cards.size() == 16
+        && d.community is list
+        && d.community.size() == 3;
+    }
+
     // Games. Any member can start one; the creator controls the start of a live game.
     match /games/{gameId} {
       allow read: if isMember();
@@ -213,7 +224,8 @@ service cloud.firestore {
           || validTrivia(request.resource.data)
           || validMathSprint(request.resource.data)
           || validWordLadder(request.resource.data)
-          || validWordGuess(request.resource.data));
+          || validWordGuess(request.resource.data)
+          || validMemoryPoker(request.resource.data));
       // Members may add themselves to the player list.
       allow update: if isMember() && (
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])

@@ -966,3 +966,54 @@ button.brand { background: none; border: none; padding: 0; font: inherit; font-w
 .wg-small .dw-row { grid-template-columns: repeat(5, 18px); gap: 2px; }
 .nt-reveal .wg-small { justify-content: center; }
 .wg-small .dw-tile { font-size: 0.65rem; border-width: 1px; border-radius: 3px; }
+
+/* Memory Poker */
+.mp { gap: 0.7rem; }
+.mp-center { text-align: center; margin: 0; }
+.mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 330px; margin: 0 auto; }
+.mp-pick { display: grid; gap: 0.5rem; }
+.mp-pick .mp-grid { max-width: 272px; gap: 7px; }
+.mp-pick .mp-comm .pc { width: 54px; }
+.mp-pick .mp-comm .pc .s { font-size: 1.4rem; }
+.mp-pick .lg-timer { font-size: 1.5rem; }
+.pc { position: relative; display: block; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; perspective: 600px; font: inherit; color: inherit; min-height: 0; border-radius: 9px; transition: transform 0.15s; }
+.mp-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.5s; }
+.pc.down .mp-flip { transform: rotateY(180deg); }
+.mp-face, .mp-back { position: absolute; inset: 0; border-radius: 9px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.mp-face { background: #fffaf0; color: #1d1712; border: 1px solid #d9c9ad; font-weight: 800; }
+.mp-face.red { color: #c8281e; }
+.mp-face .r { position: absolute; top: 4px; left: 6px; font-size: 1.1rem; line-height: 1; text-align: center; }
+.mp-face .r small { display: block; font-size: 0.85rem; }
+.mp-face .s { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.1rem; padding-top: 0.6rem; }
+.mp-back { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, #2a1a0c 0 6px, #1a0f05 6px 12px); border: 2px solid var(--orange); display: grid; place-items: center; }
+.mp-back::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(245, 181, 68, 0.55); border-radius: 5px; }
+.mp-back img { width: 46%; filter: drop-shadow(0 1px 2px #000); }
+button.pc { cursor: pointer; }
+.pc.sel { transform: translateY(-4px); }
+.pc.sel .mp-back, .pc.mine .mp-face { outline: 3px solid var(--gold); outline-offset: 2px; overflow: visible; }
+.pc.sel .mp-back { box-shadow: 0 0 16px rgba(245, 181, 68, 0.75); }
+.pc .tick { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #1a0f05; font-size: 0.8rem; font-weight: 800; display: grid; place-items: center; z-index: 2; }
+.pc.dim .mp-face { opacity: 0.38; }
+.mp-face .who-tags { position: absolute; left: 3px; right: 3px; bottom: 4px; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.mp-face .who-tags span { font-size: 0.62rem; font-weight: 800; padding: 1px 4px; border-radius: 6px; background: #1a0f05; color: var(--gold); }
+.mp-comm { display: flex; justify-content: center; gap: 8px; }
+.mp-comm .pc { width: 64px; }
+.mp-comm .pc .s { font-size: 1.7rem; }
+.mp-deal .pc { animation: mp-deal 0.4s ease-out both; }
+.mp-deal .pc:nth-child(2) { animation-delay: 0.12s; }
+.mp-deal .pc:nth-child(3) { animation-delay: 0.24s; }
+@keyframes mp-deal { from { opacity: 0; transform: translateY(-14px) scale(0.9); } }
+.mp-label { text-align: center; color: var(--muted); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin: 0; }
+.mp-big { text-align: center; margin: 0; font-size: 1.05rem; }
+.mp-big b { color: var(--gold); }
+.mp-mini { display: flex; gap: 3px; margin-top: 0.3rem; }
+.mp-mini i { font-style: normal; display: inline-block; min-width: 26px; padding: 2px 3px; text-align: center; border-radius: 4px; background: #fffaf0; color: #1d1712; font-weight: 800; font-size: 0.78rem; border: 1px solid #d9c9ad; }
+.mp-mini i.red { color: #c8281e; }
+.mp-mini i.pk { box-shadow: 0 0 0 2px var(--gold); }
+.mp-standings li { flex-wrap: wrap; align-items: center; }
+.mp-standings .hn { flex-basis: 100%; padding-left: 2.4rem; font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+.mp .tie { font-size: 0.72rem; border: 1px solid var(--gold); color: var(--gold); border-radius: 999px; padding: 0 0.45em; margin-left: 0.4rem; font-weight: 700; vertical-align: 2px; }
+.mp .done-row { display: flex; align-items: center; gap: 0.8rem; }
+.mp .done-row .primary { flex: 1; }
+.mp .done-row .cnt { color: var(--muted); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .mp-flip, .pc { transition: none; } .mp-deal .pc { animation: none; } }
