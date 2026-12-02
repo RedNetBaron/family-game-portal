@@ -16,6 +16,7 @@ export const GAME_NAMES: Record<string, string> = {
   wordLadder: 'Word Ladder',
   wordGuess: 'Word Guess',
   dailyLadder: 'Daily Ladder',
+  memoryPoker: 'Memory Poker',
 };
 
 /** A live lobby older than this is treated as abandoned. */
