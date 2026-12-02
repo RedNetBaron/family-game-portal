@@ -3,10 +3,10 @@ import { placements } from '../../../functions/shared/scoring.js';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
 import type { MemoryPokerGame as Game } from './api';
 import { MiniHand, PlayingCard, useFlipUp } from './Cards';
-import { handFor, NO_LIMIT, PICKS, rankHands, timeLabel } from './logic';
+import { bestHand, CATEGORY_NAMES, handFor, NO_LIMIT, PICKS, rankHands, timeLabel } from './logic';
 
 export function MemoryPokerGame({ gameId, member }: { gameId: string; member: Member }) {
   const game = useGame<Game>(gameId);
@@ -44,6 +44,7 @@ export function MemoryPokerGame({ gameId, member }: { gameId: string; member: Me
         <TurnIntro game={game} member={member}>
           You'll see 16 cards for <strong>{game.look} seconds</strong>. Then they flip face down, 3 community cards
           appear, and you pick 2 cards {game.pick >= NO_LIMIT ? 'with no rush' : <>in <strong>{game.pick} seconds</strong></>}.
+          {game.mode === 'solo' && <> Your target is the best hand these cards can make. It shows when you pick.</>}
         </TurnIntro>
       );
     } else if (myStart !== null) {
@@ -55,7 +56,7 @@ export function MemoryPokerGame({ gameId, member }: { gameId: string; member: Me
     <section className="lg mp">
       <header className="lg-head">
         <a href="#/games/memory-poker" className="link">‹ Memory Poker</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {game.mode === 'live' ? `${Object.keys(game.players).length} players` : `${game.look}s look`}
         </span>
@@ -137,6 +138,9 @@ function PlayRound({ game, member, play, start, deadline, now }: {
         <span className="lg-score">🃏 Pick {PICKS} cards</span>
         {(!noLimit || left < 60) && <span className={`lg-timer ${left < 10 ? 'urgent' : ''}`}>{Math.ceil(left)}s</span>}
       </div>
+      {game.mode === 'solo' && (
+        <p className="mp-target">🎯 Target: <b>{CATEGORY_NAMES[bestHand(game.cards, game.community).hand.category]}</b> or better</p>
+      )}
       <p className="mp-label">Community cards</p>
       <div className="mp-comm mp-deal">
         {game.community.map((c) => <PlayingCard key={c} card={c} />)}
@@ -177,6 +181,7 @@ function Results({ game, member }: { game: Game; member: Member }) {
   const now = useNow(1000);
   const flipped = useFlipUp(250);
   if (!plays) return <p className="center">Loading results…</p>;
+  if (game.mode === 'solo') return <SoloResults game={game} member={member} plays={plays} flipped={flipped} />;
 
   const done = plays.filter((p) => p.submittedAt);
   const endsAt = ms(game.endsAt);
@@ -254,6 +259,50 @@ function Results({ game, member }: { game: Game; member: Member }) {
             <p className="hint">Tied hands share the place, and the next place is skipped. Scoreboard points: 1st = 5, 2nd = 3, 3rd = 2, everyone else who played = 1.</p>
         </>
       </div>}
+      <p className="hint mp-center">Memorize {timeLabel(game.look)} · pick {timeLabel(game.pick)}</p>
+    </div>
+  );
+}
+
+/** Practice: how your hand compares with the best hand the deal allowed. */
+function SoloResults({ game, member, plays, flipped }: { game: Game; member: Member; plays: Play[]; flipped: boolean }) {
+  const minePlay = plays.find((p) => p.uid === member.uid && p.submittedAt);
+  const mine = minePlay ? handFor(game.cards, game.community, minePlay.words) : null;
+  const best = bestHand(game.cards, game.community);
+  const target = CATEGORY_NAMES[best.hand.category];
+  const verdict = !mine || mine.hand.category === 0
+    ? 'No hand this time.'
+    : mine.hand.score === best.hand.score
+      ? '🎯 Perfect! That was the best hand possible.'
+      : mine.hand.category >= best.hand.category
+        ? `🎯 Target hit: ${target}!`
+        : `Missed the target (${target}).`;
+  return (
+    <div className="lg-results">
+      <RecordResult game={game} over={true} rows={[]} />
+      <div className="card mp-solo">
+        <p className="mp-verdict">{verdict}</p>
+        {mine && mine.picks.length === PICKS && (
+          <p>Your hand: <b>{mine.hand.name}</b><MiniHand five={mine.five} picked={PICKS} /></p>
+        )}
+        {(!mine || mine.hand.score !== best.hand.score) && (
+          <p className="hint">Best possible: {best.hand.name}<MiniHand five={best.five} picked={PICKS} /></p>
+        )}
+      </div>
+      <div className="mp-comm">
+        {game.community.map((c) => <PlayingCard key={c} card={c} />)}
+      </div>
+      <div className="mp-grid">
+        {game.cards.map((c, i) => (
+          <PlayingCard
+            key={i}
+            card={c}
+            down={!flipped}
+            className={mine?.picks.includes(i) ? 'mine' : best.picks.includes(i) ? '' : 'dim'}
+            tags={best.picks.includes(i) && !mine?.picks.includes(i) ? ['best'] : undefined}
+          />
+        ))}
+      </div>
       <p className="hint mp-center">Memorize {timeLabel(game.look)} · pick {timeLabel(game.pick)}</p>
     </div>
   );

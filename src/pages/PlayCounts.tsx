@@ -92,6 +92,7 @@ export function PlayCounts({ member }: { member: Member }) {
                           s(row.players, 'player'),
                           row.modes.live ? `${row.modes.live} live` : '',
                           row.modes.turns ? `${row.modes.turns} take turns` : '',
+                          row.modes.solo ? `${row.modes.solo} practice` : '',
                           row.lastAt ? `last ${day(row.lastAt)}` : '',
                         ]
                           .filter(Boolean)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
-import { CloseEarly, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
 import { beginPlay, markDone, saveWords, submitPlay, type Game, type Play } from './api';
 import { Board } from './Board';
 import { formatDuration, scoreRound, sizeOf, solve, wordPoints } from './logic';
@@ -73,7 +73,7 @@ export function LetterGridGame({ gameId, member }: { gameId: string; member: Mem
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/letter-grid" className="link">‹ Letter Grid</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {sizeOf(game.grid)}×{sizeOf(game.grid)} · {formatDuration(game.seconds)}
         </span>

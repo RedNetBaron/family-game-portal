@@ -70,7 +70,9 @@ export function MemoryPokerSetup({ member }: { member: Member }) {
           <strong>Take turns:</strong> everyone gets the same cards whenever they like over the next 24 hours. Hands are
           shown when everyone has played.
         </p>
-        <p className="hint">Needs 2 or more players. No solo game.</p>
+        <p className="hint">
+          Live needs 2 or more players. <strong>Practice:</strong> play alone and try to make the best hand your cards allow.
+        </p>
         {error && <p className="error">{error}</p>}
       </article>
       <RecentGames<MemoryPokerGame> type="memoryPoker" member={member} describe={() => 'Memory Poker'} />

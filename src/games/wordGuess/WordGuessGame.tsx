@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
 import type { WordGuessGame as Game } from './api';
 import { GuessTiles } from './GuessBoard';
 import { GuessRunner } from './GuessRunner';
@@ -61,7 +61,7 @@ export function WordGuessGame({ gameId, member }: { gameId: string; member: Memb
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/word-guess" className="link">‹ Word Guess</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {wordsText} · {perRoundLabel(game.perRound)}
         </span>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
 import type { MathSprintGame as Game } from './api';
 import { answerOf, LEVELS, scoreSprint, showProblem } from './logic';
 import { timeLabel } from './MathSprintSetup';
@@ -57,7 +57,7 @@ export function MathSprintGame({ gameId, member }: { gameId: string; member: Mem
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/math-sprint" className="link">‹ Math Sprint</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {level} · {timeLabel(game.seconds)}
         </span>

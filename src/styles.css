@@ -1017,3 +1017,19 @@ button.pc { cursor: pointer; }
 .mp .done-row .primary { flex: 1; }
 .mp .done-row .cnt { color: var(--muted); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .mp-flip, .pc { transition: none; } .mp-deal .pc { animation: none; } }
+
+/* Practice (play alone) */
+.practice-row { display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; margin: 0.5rem 0 0.3rem; }
+.practice-row .practice {
+  min-height: 44px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer;
+  background: none; color: var(--text); border: 1.5px dashed var(--muted);
+}
+.practice-row .practice:disabled { opacity: 0.5; cursor: default; }
+.practice-row .hint { text-align: center; margin: 0; }
+.practice-done { display: flex; flex-direction: column; gap: 0.6rem; align-items: stretch; text-align: center; }
+.practice-done p { margin: 0; }
+.practice-done a.primary { text-decoration: none; display: flex; align-items: center; justify-content: center; }
+.mp-target { text-align: center; margin: 0.2rem 0 0.4rem; }
+.mp-target b { color: var(--gold); }
+.mp-solo { text-align: center; }
+.mp-solo .mp-verdict { font-size: 1.15rem; font-weight: 700; margin: 0 0 0.4rem; }

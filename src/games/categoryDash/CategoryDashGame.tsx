@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
 import { formatDuration } from '../letterGrid/logic';
 import { saveMyVotes, useVotes, type CategoryGame } from './api';
 import { AnswerSheet } from './AnswerSheet';
@@ -61,7 +61,7 @@ export function CategoryDashGame({ gameId, member }: { gameId: string; member: M
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/category-dash" className="link">‹ Category Dash</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {n} · {formatDuration(game.seconds)}
         </span>

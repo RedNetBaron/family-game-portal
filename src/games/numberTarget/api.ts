@@ -26,7 +26,7 @@ export async function createNumberTargetGame(
     puzzles,
   });
   const what = `Number Target game (${puzzles.length} ${puzzles.length === 1 ? 'round' : 'rounds'}, ${opts.perRound}s each)`;
-  await postGameMessage(
+  if (mode !== 'solo') await postGameMessage(
     member,
     ref.id,
     mode === 'live' ? `started a live ${what}. Join now!` : `started a ${what}. Play your turn in the next ${TURNS_HOURS} hours.`,

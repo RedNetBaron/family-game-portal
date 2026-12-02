@@ -127,3 +127,19 @@ export function rankHands(cards: string[], community: string[], plays: { uid: st
 }
 
 export const timeLabel = (s: number) => (s >= NO_LIMIT ? 'no limit' : `${s} sec`);
+
+/** Hand names by category, for the practice target. */
+export const CATEGORY_NAMES = ['No hand', 'High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
+
+/** The best hand any 2 of the 16 cards can make with the community cards (the practice target). */
+export function bestHand(cards: string[], community: string[]): { picks: number[]; five: string[]; hand: Hand } {
+  let best = { picks: [] as number[], five: [] as string[], hand: NO_HAND };
+  for (let i = 0; i < cards.length; i++) {
+    for (let j = i + 1; j < cards.length; j++) {
+      const five = [cards[i], cards[j], ...community];
+      const hand = evaluate(five);
+      if (hand.score > best.hand.score) best = { picks: [i, j], five, hand };
+    }
+  }
+  return best;
+}

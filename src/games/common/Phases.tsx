@@ -1,13 +1,28 @@
 import { collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { familyDay, placements } from '../../../functions/shared/scoring.js';
-import { db } from '../../lib/firebase';
+import { auth, db } from '../../lib/firebase';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { formatDuration, MAX_SECONDS, MIN_SECONDS } from '../letterGrid/logic';
 import { beginPlay, closeNow, joinLobby, startLiveGame, type BaseGame, type Mode, type Play } from './api';
 import { Celebrate } from './Celebrate';
 import { cue } from '../../lib/feedback';
+
+/** Header title for a game screen. */
+export const modeTitle = (mode: Mode) => (mode === 'live' ? 'Live game' : mode === 'solo' ? 'Practice' : 'Take turns');
+
+/** Setup page for each game type, for "Practice again". */
+const SETUP_PAGE: Record<string, string> = {
+  letterGrid: 'letter-grid',
+  categoryDash: 'category-dash',
+  trivia: 'trivia',
+  numberTarget: 'number-target',
+  mathSprint: 'math-sprint',
+  wordLadder: 'word-ladder',
+  wordGuess: 'word-guess',
+  memoryPoker: 'memory-poker',
+};
 
 export const ms = (t: { toMillis(): number } | null | undefined) => (t ? t.toMillis() : null);
 
@@ -73,6 +88,7 @@ export function usePlays(gameId: string): Play[] | null {
 
 export function gameStatus(g: BaseGame, now: number, uid: string): { label: string; active: boolean } {
   const ends = ms(g.endsAt);
+  if (g.mode === 'solo') return ends && now < ends ? { label: 'Practice', active: false } : { label: 'Practice done', active: false };
   if (g.mode === 'live') {
     if (g.status === 'lobby') return { label: 'Waiting for players', active: true };
     if (g.status === 'done') return { label: 'Finished', active: false };
@@ -101,11 +117,11 @@ export function RecentGames<T extends BaseGame>({ type, member, describe }: {
       setGames(
         snap.docs
           .map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }) as T)
-          .filter((g) => g.type === type)
+          .filter((g) => g.type === type && (g.mode !== 'solo' || g.createdBy === member.uid))
           .slice(0, 15),
       ),
     );
-  }, [type]);
+  }, [type, member.uid]);
   if (!games.length) return null;
   return (
     <div className="card">
@@ -117,8 +133,8 @@ export function RecentGames<T extends BaseGame>({ type, member, describe }: {
             <li key={g.id}>
               <a href={`#/game/${g.id}`}>
                 <span>
-                  {describe(g)} {g.mode === 'live' ? '(live)' : '(take turns)'}
-                  <small> by {g.createdByName}</small>
+                  {describe(g)} {g.mode === 'live' ? '(live)' : g.mode === 'solo' ? '(practice)' : '(take turns)'}
+                  {g.mode !== 'solo' && <small> by {g.createdByName}</small>}
                 </span>
                 <span className={s.active ? 'badge hot' : 'badge'}>{s.label}</span>
               </a>
@@ -173,13 +189,15 @@ export function TimerChoice({ presets, initial, onChange }: {
   );
 }
 
-/** Live / Take turns buttons. */
-export function ModeButtons({ disabled, busy, onStart }: {
+/** Live / Take turns buttons, plus Practice (play alone). */
+export function ModeButtons({ disabled, busy, onStart, practice = true }: {
   disabled: boolean;
   busy: Mode | null;
   onStart: (mode: Mode) => void;
+  practice?: boolean;
 }) {
   return (
+    <>
     <div className="mode-buttons">
       <button className="primary" disabled={disabled || !!busy} onClick={() => onStart('live')}>
         {busy === 'live' ? 'Starting…' : 'Play live'}
@@ -188,6 +206,15 @@ export function ModeButtons({ disabled, busy, onStart }: {
         {busy === 'turns' ? 'Starting…' : 'Take turns'}
       </button>
     </div>
+    {practice && (
+      <div className="practice-row">
+        <button className="practice" disabled={disabled || !!busy} onClick={() => onStart('solo')}>
+          {busy === 'solo' ? 'Starting…' : '🎯 Practice alone'}
+        </button>
+        <span className="hint">Just you, any time. Practice doesn't count on the Scoreboard.</span>
+      </div>
+    )}
+    </>
   );
 }
 
@@ -262,6 +289,18 @@ export function Countdown({ seconds }: { seconds: number }) {
 
 export function TurnIntro({ game, member, children }: { game: BaseGame; member: Member; children: ReactNode }) {
   const [busy, setBusy] = useState(false);
+  if (game.mode === 'solo') {
+    return (
+      <div className="card lg-lobby">
+        <h3>🎯 Practice round</h3>
+        <p>{children}</p>
+        <p className="hint">Just for you. Nobody else is told, and it doesn't count on the Scoreboard.</p>
+        <button className="primary" disabled={busy} onClick={() => { setBusy(true); beginPlay(game, member).catch(() => setBusy(false)); }}>
+          Start
+        </button>
+      </div>
+    );
+  }
   const played = Object.values(game.players);
   const hoursLeft = Math.max(0, Math.round((ms(game.endsAt)! - Date.now()) / 3600_000));
   return (
@@ -291,6 +330,7 @@ export function useRecordResult(game: BaseGame, over: boolean, rows: { uid: stri
   const [retry, setRetry] = useState(0);
   const key = over && rows.length ? JSON.stringify(rows.map((r) => [r.uid, r.score])) : '';
   useEffect(() => {
+    if (game.mode === 'solo') return; // Practice never counts on the Scoreboard.
     if (!key || key === last.current) return;
     const ends = ms(game.endsAt);
     if (!ends) return;
@@ -315,5 +355,27 @@ export function useRecordResult(game: BaseGame, over: boolean, rows: { uid: stri
 /** Component form of useRecordResult, so it can sit in JSX after early returns. */
 export function RecordResult({ game, over, rows }: { game: BaseGame; over: boolean; rows: { uid: string; name: string; score: number }[] }) {
   useRecordResult(game, over, rows);
+  if (game.mode === 'solo') return <PracticeDone game={game} />;
   return <Celebrate gameId={game.id} over={over} rows={rows} />;
+}
+
+/**
+ * Practice results: closes the practice game as soon as its results show
+ * (so they're final at once), and offers another round.
+ */
+function PracticeDone({ game }: { game: BaseGame }) {
+  const closing = useRef(false);
+  const ends = ms(game.endsAt);
+  useEffect(() => {
+    if (closing.current || !ends || ends <= Date.now() || game.createdBy !== auth.currentUser?.uid) return;
+    closing.current = true;
+    closeNow(game.id).catch(() => { closing.current = false; });
+  }, [ends, game.id, game.createdBy]);
+  const page = SETUP_PAGE[game.type];
+  return (
+    <div className="card practice-done">
+      <p>🎯 <strong>Practice round done.</strong> Practice doesn't count on the Scoreboard.</p>
+      {page && <a className="primary button" href={`#/games/${page}`}>Practice again</a>}
+    </div>
+  );
 }

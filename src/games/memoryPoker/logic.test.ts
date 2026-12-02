@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { placements } from '../../../functions/shared/scoring.js';
-import { deal, evaluate, picksOf, rankHands } from './logic';
+import { bestHand, CATEGORY_NAMES, deal, evaluate, picksOf, rankHands } from './logic';
 
 const h = (s: string) => evaluate(s.split(' '));
 const names = [
@@ -60,5 +60,17 @@ assert.deepEqual(['gm', 'so', 'kt', 'bb', 'nn'].map((u) => [pl[u].place, pl[u].p
 for (let i = 0; i < 200; i++) {
   const d = deal();
   assert.equal(new Set([...d.cards, ...d.community]).size, 19);
+}
+// Practice target: the best 2 of the 16 with the community cards.
+{
+  const cards = ['2C', '7D', 'KH', 'KS', '9C', '3D', '4S', '5H', 'JD', 'QC', '8S', '6D', 'TC', '2H', '3S', 'AD'];
+  const best = bestHand(cards, ['KD', '9S', '2S']);
+  assert.equal(CATEGORY_NAMES[best.hand.category], 'Three of a kind');
+  assert.deepEqual(best.picks, [2, 3]);
+  for (let i = 0; i < 50; i++) {
+    const d = deal();
+    const b = bestHand(d.cards, d.community);
+    assert.ok(b.hand.category >= 2, 'with 16 cards a pair is always possible');
+  }
 }
 console.log('memory poker logic ok');

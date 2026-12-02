@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
 import type { TriviaGame as Game } from './api';
 import { answerPoints, decodeAnswer, scoreTrivia } from './logic';
 import { QuizRunner } from './QuizRunner';
@@ -60,7 +60,7 @@ export function TriviaGame({ gameId, member }: { gameId: string; member: Member 
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/trivia" className="link">‹ Family Trivia</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {n} Qs · {game.perQuestion}s
         </span>

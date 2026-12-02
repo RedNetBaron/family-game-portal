@@ -3,7 +3,7 @@ import { shortestLadder, type WordLists } from '../../../functions/shared/ladder
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
 import type { WordLadderGame as Game } from './api';
 import { ladderText } from './LadderBoard';
 import { LadderRunner } from './LadderRunner';
@@ -62,7 +62,7 @@ export function WordLadderGame({ gameId, member }: { gameId: string; member: Mem
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/word-ladder" className="link">‹ Word Ladder</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {roundsText} · {game.perRound}s
         </span>

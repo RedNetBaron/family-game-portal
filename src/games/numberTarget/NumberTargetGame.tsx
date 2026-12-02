@@ -3,7 +3,7 @@ import { bestSolution, OP_SYMBOL } from '../../../functions/shared/numbers.js';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
 import type { NumberTargetGame as Game } from './api';
 import { roundResult, scoreNumberTarget } from './logic';
 import { NumberRunner } from './NumberRunner';
@@ -58,7 +58,7 @@ export function NumberTargetGame({ gameId, member }: { gameId: string; member: M
     <section className="lg">
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {roundsText} · {game.perRound}s
         </span>

@@ -28,7 +28,7 @@ export async function createWordLadderGame(member: Member, mode: Mode, opts: { r
     puzzles,
   });
   const what = `Word Ladder game (${opts.length} letters, ${puzzles.length} ${puzzles.length === 1 ? 'round' : 'rounds'}, ${opts.perRound}s each)`;
-  await postGameMessage(
+  if (mode !== 'solo') await postGameMessage(
     member,
     ref.id,
     mode === 'live' ? `started a live ${what}. Join now!` : `started a ${what}. Play your turn in the next ${TURNS_HOURS} hours.`,

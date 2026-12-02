@@ -39,6 +39,8 @@ service cloud.firestore {
       allow read: if isMember();
       allow create, update: if isMember()
         && exists(/databases/$(database)/documents/games/$(gameId))
+        // Practice (solo) games never count on the Scoreboard.
+        && get(/databases/$(database)/documents/games/$(gameId)).data.mode != 'solo'
         && (get(/databases/$(database)/documents/games/$(gameId)).data.endsAt < request.time
             || get(/databases/$(database)/documents/games/$(gameId)).data.status == 'done')
         && request.time < get(/databases/$(database)/documents/games/$(gameId)).data.endsAt + duration.value(3, 'd')
@@ -214,7 +216,7 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.mode in ['live', 'turns']
+        && request.resource.data.mode in ['live', 'turns', 'solo']
         && request.resource.data.seconds is int
         && request.resource.data.seconds >= 30
         && request.resource.data.seconds <= 1800

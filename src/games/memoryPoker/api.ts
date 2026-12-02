@@ -23,7 +23,7 @@ export async function createMemoryPokerGame(member: Member, mode: Mode, opts: { 
     pick: opts.pick,
     ...deal(),
   });
-  await postGameMessage(
+  if (mode !== 'solo') await postGameMessage(
     member,
     ref.id,
     mode === 'live' ? 'started a live Memory Poker. Join now!' : `started a Memory Poker. Play your turn in the next ${TURNS_HOURS} hours.`,
