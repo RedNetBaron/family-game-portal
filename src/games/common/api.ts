@@ -11,7 +11,11 @@ import {
 import { db } from '../../lib/firebase';
 import type { Member } from '../../lib/useMember';
 
-export type Mode = 'live' | 'turns';
+/** solo = Practice: one player, no chat post, never on the Scoreboard. */
+export type Mode = 'live' | 'turns' | 'solo';
+
+/** How long a practice game stays open (it closes as soon as you finish). */
+export const SOLO_HOURS = 2;
 
 /** Fields every game shares. Each game type adds its own. */
 export type BaseGame = {
@@ -52,7 +56,12 @@ export function newGameFields(member: Member, mode: Mode, seconds: number) {
     createdAt: serverTimestamp(),
     status: mode === 'live' ? 'lobby' : 'open',
     startAt: null,
-    endsAt: mode === 'turns' ? Timestamp.fromMillis(Date.now() + TURNS_HOURS * 3600_000) : null,
+    endsAt:
+      mode === 'turns'
+        ? Timestamp.fromMillis(Date.now() + TURNS_HOURS * 3600_000)
+        : mode === 'solo'
+          ? Timestamp.fromMillis(Date.now() + SOLO_HOURS * 3600_000)
+          : null,
     players: mode === 'live' ? { [member.uid]: member.name } : {},
   };
 }
@@ -99,7 +108,7 @@ export async function beginPlay(game: BaseGame, member: Member): Promise<void> {
     startedAt: serverTimestamp(),
     submittedAt: null,
   });
-  if (game.mode === 'turns') {
+  if (game.mode !== 'live') {
     await updateDoc(doc(db, 'games', game.id), { [`players.${member.uid}`]: member.name });
   }
 }

@@ -20,6 +20,7 @@ export const GAME_LABELS = {
   wordLadder: 'Word Ladder',
   wordGuess: 'Word Guess',
   dailyLadder: 'Daily Ladder',
+  memoryPoker: 'Memory Poker',
 };
 
 /** Daily puzzles (scored by the server into dailyScores). Docs without a game field are Daily Word. */

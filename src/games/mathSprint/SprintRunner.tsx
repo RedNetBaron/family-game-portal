@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { answerOf, showProblem } from './logic';
+import { cue, useTimeCues } from '../../lib/feedback';
+import { Loading } from '../../components/Loading';
 
 type Props = {
   problems: string[];
@@ -94,14 +96,16 @@ export function SprintRunner({ problems, seconds, deadline, initial, onProgress,
 
   useEffect(() => {
     if (!flash) return;
+    cue(flash);
     const t = setTimeout(() => setFlash(''), 350);
     return () => clearTimeout(t);
   }, [flash, answers.length]);
 
   const left = Math.max(0, (deadline - now) / 1000);
+  useTimeCues(left, true);
   const right = answers.filter((a, i) => a !== '-' && Number(a) === answerOf(problems[i])).length;
 
-  if (!problem || left <= 0) return <p className="center">Time! Turning in your answers…</p>;
+  if (!problem || left <= 0) return <Loading text="Time! Turning in your answers" />;
 
   return (
     <section className="ms">

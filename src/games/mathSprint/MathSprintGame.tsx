@@ -2,19 +2,20 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
 import type { MathSprintGame as Game } from './api';
 import { answerOf, LEVELS, scoreSprint, showProblem } from './logic';
 import { timeLabel } from './MathSprintSetup';
 import { SprintRunner } from './SprintRunner';
+import { Loading, GameMissing } from '../../components/Loading';
 
 export function MathSprintGame({ gameId, member }: { gameId: string; member: Member }) {
   const game = useGame<Game>(gameId);
   const myPlay = useMyPlay(gameId, member.uid);
   const now = useNow(500);
 
-  if (game === undefined || myPlay === undefined) return <p className="center">Loading game…</p>;
-  if (game === null) return <p className="center">This game doesn't exist anymore.</p>;
+  if (game === undefined || myPlay === undefined) return <Loading text="Loading game" />;
+  if (game === null) return <GameMissing />;
 
   const endsAt = ms(game.endsAt);
   const startAt = ms(game.startAt);
@@ -56,7 +57,7 @@ export function MathSprintGame({ gameId, member }: { gameId: string; member: Mem
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/math-sprint" className="link">‹ Math Sprint</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {level} · {timeLabel(game.seconds)}
         </span>
@@ -82,14 +83,14 @@ function PlayRound({ game, member, play, deadline }: { game: Game; member: Membe
     submitPlay(game.id, member.uid, a).catch(() => undefined);
   }, [game.id, member.uid]);
 
-  if (!play) return <p className="center">Starting…</p>;
+  if (!play) return <Loading text="Starting" />;
   return <SprintRunner problems={game.problems} seconds={game.seconds} deadline={deadline} initial={play.words} onProgress={onProgress} onFinish={onFinish} />;
 }
 
 function Results({ game, member }: { game: Game; member: Member }) {
   const plays = usePlays(game.id);
   const now = useNow(1000);
-  if (!plays) return <p className="center">Loading results…</p>;
+  if (!plays) return <Loading text="Loading results" />;
 
   const done = plays.filter((p) => p.submittedAt);
   const endsAt = ms(game.endsAt);

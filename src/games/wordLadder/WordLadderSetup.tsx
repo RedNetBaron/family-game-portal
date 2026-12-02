@@ -6,6 +6,7 @@ import { ModeButtons, RecentGames } from '../common/Phases';
 import { formatDuration } from '../letterGrid/logic';
 import { createWordLadderGame, type WordLadderGame } from './api';
 import { lengthLabel, roundSeconds } from './logic';
+import { HowToLink } from '../../components/HowToPlay';
 
 export function WordLadderSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -37,6 +38,7 @@ export function WordLadderSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/word-ladder.png" alt="" width="40" height="40" />Word Ladder</h2>
+        <HowToLink game="word-ladder" />
       </header>
 
       <a className="card menu-item" href="#/games/daily-ladder">

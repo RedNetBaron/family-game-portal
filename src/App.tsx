@@ -19,7 +19,13 @@ import { WordGuessSetup } from './games/wordGuess/WordGuessSetup';
 import { MathSprintSetup } from './games/mathSprint/MathSprintSetup';
 import { WordLadderSetup } from './games/wordLadder/WordLadderSetup';
 import { DailyLadder } from './games/wordLadder/DailyLadder';
+import { MemoryPokerSetup } from './games/memoryPoker/MemoryPokerSetup';
 import { Welcome } from './pages/Welcome';
+import { ConnectionBanner } from './components/ConnectionBanner';
+import { HowToPlayHost } from './components/HowToPlay';
+import { InstallTip } from './components/InstallTip';
+import { WhatsNewPopup } from './components/WhatsNewPopup';
+import { Loading } from './components/Loading';
 
 export function App() {
   const state = useMember();
@@ -43,7 +49,7 @@ export function App() {
   }
 
   if (state.status === 'loading') {
-    return <main className="center">Loading…</main>;
+    return <Loading />;
   }
 
   return <Shell member={state.member} hash={hash} />;
@@ -68,6 +74,7 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
         </div>
       </header>
       <div className="content">
+        <ConnectionBanner inGame={!!gameId || /^#\/games\/daily-/.test(hash)} />
         {gameId ? (
           <GameScreen key={gameId} gameId={gameId} member={member} />
         ) : hash === '#/games/daily-word' ? (
@@ -86,6 +93,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <MathSprintSetup member={member} />
         ) : hash === '#/games/word-ladder' ? (
           <WordLadderSetup member={member} />
+        ) : hash === '#/games/memory-poker' ? (
+          <MemoryPokerSetup member={member} />
         ) : hash === '#/games/category-dash' ? (
           <CategoryDashSetup member={member} />
         ) : hash === '#/games/letter-grid' ? (
@@ -99,6 +108,9 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
         )}
       </div>
       {logoOpen && <LogoSheet member={member} onClose={() => setLogoOpen(false)} />}
+      <HowToPlayHost hash={hash} uid={member.uid} />
+      {!gameId && !hash.startsWith('#/games/') && <InstallTip />}
+      {!gameId && !hash.startsWith('#/games/') && <WhatsNewPopup />}
       <nav className="tabs">
         <a className={tab === 'chat' ? 'active' : ''} href="#/chat">
           <img src="/icons/chat.png" alt="" width="34" height="34" />

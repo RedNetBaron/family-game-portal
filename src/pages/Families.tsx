@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { familyStandings, type Family, type StandingRow } from '../../functions/shared/scoring.js';
 import { db } from '../lib/firebase';
 import type { Member } from '../lib/useMember';
+import { Loading } from '../components/Loading';
 
 type Person = { uid: string; name: string };
 
@@ -39,7 +40,7 @@ export function FamilyStandings({ member, rows }: { member: Member; rows: Standi
       ) : !list.length ? (
         <p className="hint">Group everyone into families to see which family is ahead this month.</p>
       ) : !fams ? (
-        <p className="center">Loading…</p>
+        <Loading text="Loading" />
       ) : (
         <>
           <p className="hint">A family's score is the average points of its members who played this month, so bigger families don't get an edge.</p>

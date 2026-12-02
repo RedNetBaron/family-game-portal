@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { answerPoints, decodeAnswer, encodeAnswer, REVEAL_SECONDS, type TriviaQuestion } from './logic';
+import { cue, useTimeCues } from '../../lib/feedback';
+import { Loading } from '../../components/Loading';
 
 type Props = {
   questions: TriviaQuestion[];
@@ -50,11 +52,20 @@ export function QuizRunner({ questions, perQuestion, deadline, initial, onAnswer
   }
 
   const left = Math.max(0, perQuestion - (now - shownAt) / 1000);
+  useTimeCues(left, !revealing && index < questions.length);
 
   // Out of time on this question.
   useEffect(() => {
     if (!revealing && left <= 0 && index < questions.length) choose(-1);
   });
+
+  // A happy ding for a right answer, a buzz for a wrong one.
+  useEffect(() => {
+    if (!revealing || index >= questions.length) return;
+    const m = decodeAnswer(answers[index]);
+    cue(m && answerPoints(questions[index], m, perQuestion) ? 'good' : 'bad');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealing]);
 
   // Whole round is over (e.g. live game time is up).
   useEffect(() => {
@@ -66,7 +77,7 @@ export function QuizRunner({ questions, perQuestion, deadline, initial, onAnswer
     if (index >= questions.length) finish(answersRef.current);
   }, [index, questions.length]);
 
-  if (index >= questions.length) return <p className="center">Turning in your answers…</p>;
+  if (index >= questions.length) return <Loading text="Turning in your answers" />;
 
   const q = questions[index];
   const mine = revealing ? decodeAnswer(answers[index]) : null;

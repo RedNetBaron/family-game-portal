@@ -19,7 +19,7 @@ export async function createMathSprintGame(member: Member, mode: Mode, opts: { l
   });
   const label = LEVELS.find((l) => l.id === opts.level)!.label;
   const what = `Math Sprint (${label}, ${opts.seconds}s)`;
-  await postGameMessage(
+  if (mode !== 'solo') await postGameMessage(
     member,
     ref.id,
     mode === 'live' ? `started a live ${what}. Join now!` : `started a ${what}. Play your turn in the next ${TURNS_HOURS} hours.`,

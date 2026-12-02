@@ -1,0 +1,210 @@
+import { useEffect, useState } from 'react';
+import type { BaseGame } from '../games/common/api';
+import { useGame } from '../games/common/Phases';
+import { markSeen, seen } from '../lib/prefs';
+
+type HowTo = { name: string; icon: string; steps: string[] };
+
+/** Short how-to-play cards, keyed by the game's page address (#/games/<key>). */
+export const HOW_TO: Record<string, HowTo> = {
+  'daily-word': {
+    name: 'Daily Word',
+    icon: '/icons/daily-word.png',
+    steps: [
+      'Guess the mystery 5-letter word in 6 tries. Everyone in the family gets the same word each day.',
+      'Type a real word and tap Enter. Tap any box to put a letter there.',
+      'Orange means the letter is in the right spot. Gold means it is in the word, but somewhere else. Gray means it is not in the word.',
+      'Fewer guesses score more points. A new word comes at midnight Central.',
+    ],
+  },
+  'daily-target': {
+    name: 'Daily Target',
+    icon: '/icons/daily-target.png',
+    steps: [
+      'Use six numbers and + − × ÷ to reach the target number, or get as close as you can.',
+      'Tap a number, then a sign, then another number. The answer becomes a new number you can use again.',
+      'You have 2 minutes and one try. Tap Save to keep a good answer while you look for a better one.',
+      'Exact scores 5 points. The closer you get, the more you score.',
+    ],
+  },
+  'daily-ladder': {
+    name: 'Daily Ladder',
+    icon: '/icons/daily-ladder.png',
+    steps: [
+      'Change the start word into the goal word, one letter at a time.',
+      'Every step has to be a real word, like COLD › CORD › CARD › WARD › WARM.',
+      'You have 3 minutes and one try each day.',
+      'The fewest possible steps scores the most points.',
+    ],
+  },
+  'word-guess': {
+    name: 'Word Guess',
+    icon: '/icons/word-guess.png',
+    steps: [
+      'Just like Daily Word, but you can play anytime, with a new word every round.',
+      'Guess the 5-letter word in 6 tries. Orange = right spot, gold = in the word somewhere else.',
+      'Fewer guesses score more, and finishing fast adds a bonus.',
+      'Play live with everyone at once, or take turns any time over the next 24 hours.',
+    ],
+  },
+  'letter-grid': {
+    name: 'Letter Grid',
+    icon: '/icons/letter-grid.png',
+    steps: [
+      'Slide your finger across letters that touch (sideways, up and down, or diagonally) to spell a word, then let go. You can also type words.',
+      'Words need 3 or more letters, and each letter tile can be used once per word.',
+      'Longer words score more: 3 to 4 letters = 1 point, 5 = 2, 6 = 3, 7 = 5, 8 or more = 11.',
+      "Words someone else also found don't count, so hunt for unusual ones!",
+    ],
+  },
+  'category-dash': {
+    name: 'Category Dash',
+    icon: '/icons/category-dash.png',
+    steps: [
+      'You get one letter and a list of categories, like "A fruit" or "Something in a kitchen".',
+      'Type an answer for each category that starts with that letter before time runs out.',
+      'Answers nobody else gave score a point. Extra words that start with the letter score extra.',
+      "After the round, the family can vote out answers that don't fit.",
+    ],
+  },
+  'word-ladder': {
+    name: 'Word Ladder',
+    icon: '/icons/word-ladder.png',
+    steps: [
+      'Change the start word into the goal word, one letter at a time.',
+      'Every step has to be a real word, like COLD › CORD › CARD › WARD › WARM.',
+      'The fewest possible steps scores 10 points. Longer ladders score less, and finishing fast adds a bonus.',
+      'Play live with everyone at once, or take turns any time over the next 24 hours.',
+    ],
+  },
+  trivia: {
+    name: 'Family Trivia',
+    icon: '/icons/trivia.png',
+    steps: [
+      'Read each question and tap the answer you think is right.',
+      'A right answer scores 100 points, plus up to 50 more for answering quickly.',
+      'The clock runs on every question, so trust your gut!',
+      'Everyone gets the same questions. Most points wins.',
+    ],
+  },
+  'math-sprint': {
+    name: 'Math Sprint',
+    icon: '/icons/math-sprint.png',
+    steps: [
+      'Solve as many math problems as you can before the clock runs out.',
+      'Type the answer on the number pad. It moves on by itself when you get it right.',
+      'Stuck? Tap Skip to go to the next one.',
+      'One point per right answer. Everyone gets the same problems in the same order.',
+    ],
+  },
+  'memory-poker': {
+    name: 'Memory Poker',
+    icon: '/icons/memory-poker.png',
+    steps: [
+      'Memorize 16 face-up cards before they flip face down.',
+      'Three community cards show up. Tap the 2 face-down cards that make the best poker hand with them, then tap Done.',
+      'All the cards flip over and the best 5-card hand wins.',
+    ],
+  },
+};
+
+/** Game type (as stored on a game) to its how-to key. */
+const TYPE_KEYS: Record<string, string> = {
+  letterGrid: 'letter-grid',
+  categoryDash: 'category-dash',
+  trivia: 'trivia',
+  mathSprint: 'math-sprint',
+  wordLadder: 'word-ladder',
+  wordGuess: 'word-guess',
+  memoryPoker: 'memory-poker',
+};
+
+const OPEN_EVENT = 'openhowto';
+
+/** "How to play" button for a game's header. */
+export function HowToLink({ game }: { game: string }) {
+  if (!HOW_TO[game]) return null;
+  return (
+    <button type="button" className="howto-btn" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: game }))} aria-label="How to play">
+      ?
+    </button>
+  );
+}
+
+/**
+ * Shows the how-to card the first time someone opens a game's page, and
+ * whenever they tap a game's "?" button.
+ */
+export function HowToPlayHost({ hash, uid }: { hash: string; uid: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const pageKey = hash.match(/^#\/games\/([a-z-]+)$/)?.[1] ?? null;
+
+  useEffect(() => {
+    if (pageKey && HOW_TO[pageKey] && !seen(`howto-${pageKey}`)) setOpen(pageKey);
+  }, [pageKey]);
+
+  useEffect(() => {
+    const show = (e: Event) => setOpen((e as CustomEvent<string>).detail);
+    window.addEventListener(OPEN_EVENT, show);
+    return () => window.removeEventListener(OPEN_EVENT, show);
+  }, []);
+
+  const gameId = hash.match(/^#\/game\/([A-Za-z0-9]+)$/)?.[1] ?? null;
+
+  return (
+    <>
+      {gameId && <FirstGameVisit key={gameId} gameId={gameId} uid={uid} onShow={setOpen} />}
+      {open && HOW_TO[open] && (
+        <HowToSheet
+          howTo={HOW_TO[open]}
+          onClose={() => {
+            markSeen(`howto-${open}`);
+            setOpen(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** Someone who jumps straight into a game (from a notification or the chat) still gets the card first. */
+function FirstGameVisit({ gameId, uid, onShow }: { gameId: string; uid: string; onShow: (key: string) => void }) {
+  const game = useGame<BaseGame>(gameId);
+  const key = game ? TYPE_KEYS[game.type] : undefined;
+  // Only before they start playing, never over a running clock.
+  const before = !!game && (game.mode === 'live' ? game.status === 'lobby' : !Object.prototype.hasOwnProperty.call(game.players ?? {}, uid));
+  useEffect(() => {
+    if (key && before && !seen(`howto-${key}`)) onShow(key);
+  }, [key, before, onShow]);
+  return null;
+}
+
+function HowToSheet({ howTo, onClose }: { howTo: HowTo; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet card howto" role="dialog" aria-modal="true" aria-label={`How to play ${howTo.name}`} onClick={(e) => e.stopPropagation()}>
+        <h3 className="with-icon">
+          <img src={howTo.icon} alt="" width="48" height="48" />
+          <span>
+            <small>How to play</small>
+            {howTo.name}
+          </span>
+        </h3>
+        <ol className="howto-steps">
+          {howTo.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+        <button className="primary wide" onClick={onClose}>
+          Got it, let's play
+        </button>
+        <p className="hint center-text">Tap the ? button on the game's page to see this again.</p>
+      </div>
+    </div>
+  );
+}

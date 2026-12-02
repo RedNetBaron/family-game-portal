@@ -23,7 +23,7 @@ export async function createWordGuessGame(member: Member, mode: Mode, opts: { ro
     words,
   });
   const what = `Word Guess game (${words.length} ${words.length === 1 ? 'word' : 'words'}, ${perRoundLabel(opts.perRound)} each)`;
-  await postGameMessage(
+  if (mode !== 'solo') await postGameMessage(
     member,
     ref.id,
     mode === 'live' ? `started a live ${what}. Join now!` : `started a ${what}. Play your turn in the next ${TURNS_HOURS} hours.`,

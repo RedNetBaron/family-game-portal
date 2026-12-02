@@ -5,6 +5,7 @@ import { ModeButtons, RecentGames, TimerChoice } from '../common/Phases';
 import { formatDuration } from '../letterGrid/logic';
 import { createCategoryGame, type CategoryGame } from './api';
 import { CATEGORY_COUNTS, TIMER_PRESETS } from './logic';
+import { HowToLink } from '../../components/HowToPlay';
 
 export function CategoryDashSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -32,6 +33,7 @@ export function CategoryDashSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/category-dash.png" alt="" width="40" height="40" />Category Dash</h2>
+        <HowToLink game="category-dash" />
       </header>
       <article className="card game">
         <h3>New game</h3>

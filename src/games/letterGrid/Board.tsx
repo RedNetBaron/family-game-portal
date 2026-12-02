@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { findPath, isAdjacent as adjacent, MIN_WORD, pathToWord, sizeOf, wordPoints } from './logic';
 import type { Dictionary } from './words';
+import { cue, useTimeCues } from '../../lib/feedback';
 
 type Props = {
   grid: string[];
@@ -29,6 +30,7 @@ export function Board({ grid, deadline, dict, initialWords, onWordsChange, onFin
   wordsRef.current = words;
 
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
+  useTimeCues(left, true);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);
@@ -44,6 +46,7 @@ export function Board({ grid, deadline, dict, initialWords, onWordsChange, onFin
 
   useEffect(() => {
     if (!flash) return;
+    cue(flash.kind);
     const t = setTimeout(() => setFlash(null), 1200);
     return () => clearTimeout(t);
   }, [flash]);

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
-import { CloseEarly, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, TurnIntro, useGame, useMyPlay, usePlays, RecordResult } from '../common/Phases';
 import { beginPlay, markDone, saveWords, submitPlay, type Game, type Play } from './api';
 import { Board } from './Board';
 import { formatDuration, scoreRound, sizeOf, solve, wordPoints } from './logic';
 import { loadDictionary, type Dictionary } from './words';
+import { Loading, GameMissing } from '../../components/Loading';
 
 
 export function LetterGridGame({ gameId, member }: { gameId: string; member: Member }) {
@@ -19,8 +20,8 @@ export function LetterGridGame({ gameId, member }: { gameId: string; member: Mem
     loadDictionary().then(setDict, () => setError("Couldn't load the word list. Check your connection."));
   }, []);
 
-  if (game === undefined || myPlay === undefined) return <p className="center">Loading game…</p>;
-  if (game === null) return <p className="center">This game doesn't exist anymore.</p>;
+  if (game === undefined || myPlay === undefined) return <Loading text="Loading game" />;
+  if (game === null) return <GameMissing />;
 
   const endsAt = ms(game.endsAt);
   const startAt = ms(game.startAt);
@@ -45,7 +46,7 @@ export function LetterGridGame({ gameId, member }: { gameId: string; member: Mem
       body = dict ? (
         <PlayRound game={game} member={member} dict={dict} play={myPlay} deadline={endsAt} />
       ) : (
-        <p className="center">Loading words…</p>
+        <Loading text="Loading words" />
       );
     } else {
       body = <Results game={game} member={member} dict={dict} />;
@@ -64,7 +65,7 @@ export function LetterGridGame({ gameId, member }: { gameId: string; member: Mem
     } else if (myDeadline !== null && dict) {
       body = <PlayRound game={game} member={member} dict={dict} play={myPlay} deadline={myDeadline} />;
     } else {
-      body = <p className="center">Loading words…</p>;
+      body = <Loading text="Loading words" />;
     }
   }
 
@@ -72,7 +73,7 @@ export function LetterGridGame({ gameId, member }: { gameId: string; member: Mem
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/letter-grid" className="link">‹ Letter Grid</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {sizeOf(game.grid)}×{sizeOf(game.grid)} · {formatDuration(game.seconds)}
         </span>
@@ -111,7 +112,7 @@ function PlayRound({ game, member, dict, play, deadline }: {
     [game.id, member.uid],
   );
 
-  if (!play) return <p className="center">Starting…</p>;
+  if (!play) return <Loading text="Starting" />;
   return (
     <Board
       grid={game.grid}
@@ -131,7 +132,7 @@ function Results({ game, member, dict }: { game: Game; member: Member; dict: Dic
 
   const possible = useMemo(() => (dict ? solve(game.grid, dict.words, dict.prefixes) : []), [dict, game.grid]);
 
-  if (!plays) return <p className="center">Loading results…</p>;
+  if (!plays) return <Loading text="Loading results" />;
 
   const done = plays.filter((p) => p.submittedAt);
   const endsAt = ms(game.endsAt);

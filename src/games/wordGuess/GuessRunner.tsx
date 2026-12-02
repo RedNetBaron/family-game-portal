@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { encodeRound, REVEAL_SECONDS } from '../../../functions/shared/wordguess.js';
 import { GuessBoard, GuessTiles } from './GuessBoard';
 import { roundResult } from './logic';
+import { useTimeCues } from '../../lib/feedback';
+import { Loading } from '../../components/Loading';
 
 const clock = (left: number) => {
   const s = Math.ceil(left);
@@ -59,6 +61,7 @@ export function GuessRunner({ valid, words, perRound, deadline, initial, onRound
   }
 
   const left = Math.max(0, perRound - (now - roundStart) / 1000);
+  useTimeCues(left, !revealing && index < words.length);
 
   useEffect(() => {
     if (!revealing && left <= 0 && index < words.length) lock(null);
@@ -70,7 +73,7 @@ export function GuessRunner({ valid, words, perRound, deadline, initial, onRound
     if (index >= words.length) finish(roundsRef.current);
   }, [index, words.length]);
 
-  if (index >= words.length) return <p className="center">Turning in your words…</p>;
+  if (index >= words.length) return <Loading text="Turning in your words" />;
 
   const answer = words[index];
   const score = rounds.reduce((s, r, i) => s + roundResult(valid, words[i], r, perRound).points, 0);

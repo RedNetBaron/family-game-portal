@@ -3,14 +3,12 @@ import { useEffect, useState } from 'react';
 import {
   DAILY_GAME_CAP,
   DAILY_GAMES,
-  dailyGameOf,
   familyDay,
   familyMonth,
   GAME_LABELS,
   monthName,
   PLACE_POINTS,
   PLAY_POINTS,
-  previousDay,
   previousMonth,
   standings,
   type DailyScore,
@@ -20,6 +18,8 @@ import { db } from '../lib/firebase';
 import type { Member } from '../lib/useMember';
 import { useNow } from '../lib/useNow';
 import { FamilyStandings } from './Families';
+import { useFamilyStreaks } from '../lib/streak';
+import { Loading } from '../components/Loading';
 
 type Champion = { month: string; uid: string; name: string; points: number; family?: { name: string; avg: number } | null };
 
@@ -35,6 +35,7 @@ const BOARDS = [
   { id: 'dailyLadder', label: GAME_LABELS.dailyLadder },
   { id: 'wordLadder', label: GAME_LABELS.wordLadder },
   { id: 'wordGuess', label: GAME_LABELS.wordGuess },
+  { id: 'memoryPoker', label: GAME_LABELS.memoryPoker },
 ];
 
 /** Games no longer on the Games tab: their board shows only in months that have their scores. */
@@ -77,11 +78,7 @@ export function Scores({ member }: { member: Member }) {
   const rows = results && daily ? standings(results, daily, board) : null;
   const overall = results && daily ? (board === 'overall' ? rows : standings(results, daily)) : null;
   const today = familyDay(now);
-  const streaks = (daily ?? [])
-    .filter((d) => dailyGameOf(d) === 'dailyWord')
-    .filter((d) => (d.day === today || d.day === previousDay(today)) && (d.streak ?? 0) > 1)
-    .sort((a, b) => (b.streak ?? 0) - (a.streak ?? 0))
-    .filter((d, i, all) => all.findIndex((x) => x.uid === d.uid) === i);
+  const streaks = useFamilyStreaks() ?? [];
   const daysLeft = month === thisMonth ? daysLeftIn(today) : 0;
 
   return (
@@ -110,7 +107,7 @@ export function Scores({ member }: { member: Member }) {
             : `Final standings for ${monthName(month)}.`}
         </p>
         {!rows ? (
-          <p className="center">Loading…</p>
+          <Loading text="Loading" />
         ) : !rows.length ? (
           <p className="hint">No points yet. Play a game to get on the board!</p>
         ) : (
@@ -137,11 +134,13 @@ export function Scores({ member }: { member: Member }) {
 
       {streaks.length > 0 && (
         <div className="card">
-          <h3>🔥 Daily Word streaks</h3>
-          <ul className="plain-list">
+          <h3>🔥 Dailies streaks</h3>
+          <p className="hint">Days in a row playing at least one Daily.</p>
+          <ul className="plain-list streak-list">
             {streaks.map((s) => (
-              <li key={s.uid}>
-                {s.name}: {s.streak} days in a row
+              <li key={s.uid} className={s.uid === member.uid ? 'me' : ''}>
+                <span className="streak-chip">🔥 {s.days}</span> {s.name}
+                {!s.today && <small className="hint"> · not played yet today</small>}
               </li>
             ))}
           </ul>

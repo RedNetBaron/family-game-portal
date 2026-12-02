@@ -5,6 +5,7 @@ import type { Waiting } from '../lib/useWaiting';
 import { GAME_NAMES } from '../lib/useWaiting';
 import { useMenuView } from '../lib/useMenuView';
 import { useUpdateAvailable } from '../lib/useUpdateAvailable';
+import { StreakBadge } from '../components/StreakBadge';
 
 const games: { name: string; blurb: string; href: string | null; icon: string }[] = [
   {
@@ -61,6 +62,12 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     href: '#/games/math-sprint',
     icon: '/icons/math-sprint.png',
   },
+  {
+    name: 'Memory Poker',
+    blurb: 'Memorize 16 cards, then pick 2 face down to make the best poker hand.',
+    href: '#/games/memory-poker',
+    icon: '/icons/memory-poker.png',
+  },
 ];
 
 const DAILY_LINKS: Record<string, string> = {
@@ -69,7 +76,7 @@ const DAILY_LINKS: Record<string, string> = {
   dailyLadder: '#/games/daily-ladder',
 };
 
-export function Games({ waiting }: { waiting: Waiting[]; uid: string }) {
+export function Games({ waiting, uid }: { waiting: Waiting[]; uid: string }) {
   const [view] = useMenuView();
   const updateReady = useUpdateAvailable();
   return (
@@ -101,6 +108,7 @@ export function Games({ waiting }: { waiting: Waiting[]; uid: string }) {
           </ul>
         </div>
       )}
+      <StreakBadge uid={uid} nudge />
       <NotifyNudge />
       <h2 className="menu-title">Pick a game</h2>
       <ul className={`game-menu ${view}`}>

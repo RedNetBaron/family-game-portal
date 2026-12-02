@@ -5,6 +5,11 @@ import { familyDay } from '../../../functions/shared/scoring.js';
 import { db, functions } from '../../lib/firebase';
 import type { Member } from '../../lib/useMember';
 import { useNow } from '../../lib/useNow';
+import { cue } from '../../lib/feedback';
+import { StreakBadge } from '../../components/StreakBadge';
+import { Confetti } from '../common/Celebrate';
+import { HowToLink } from '../../components/HowToPlay';
+import { Loading } from '../../components/Loading';
 
 const LENGTH = 5;
 const MAX = 6;
@@ -27,6 +32,7 @@ export function DailyWord({ member }: { member: Member }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [shared, setShared] = useState(false);
+  const [party, setParty] = useState(false);
 
   useEffect(() => {
     setPlay(undefined);
@@ -82,7 +88,13 @@ export function DailyWord({ member }: { member: Member }) {
       const res = await guessFn({ guess: typed });
       setPlay(res.data);
       resetRow();
+      if (res.data.solved) {
+        cue('win');
+        setParty(true);
+      }
+      else if (res.data.done) cue('done');
     } catch (e) {
+      cue('bad');
       const msg = (e as { message?: string }).message || '';
       setError(msg.includes('word list') ? 'Not in the word list.' : msg.includes('already') ? 'You already finished today.' : "Couldn't check that guess. Try again.");
     } finally {
@@ -141,7 +153,7 @@ export function DailyWord({ member }: { member: Member }) {
     setShared(true);
   }
 
-  if (play === undefined) return <p className="center">Loading today's word…</p>;
+  if (play === undefined) return <Loading text="Loading today's word" />;
 
   const rows = Array.from({ length: MAX }, (_, i) => {
     if (i < guesses.length) return { letters: guesses[i], marks: marks[i] };
@@ -154,9 +166,10 @@ export function DailyWord({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/daily-word.png" alt="" width="40" height="40" />Daily Word</h2>
+        <HowToLink game="daily-word" />
         <span className="badge">{new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
       </header>
-      {!guesses.length && <p className="hint center-text">Guess today's 5-letter word in 6 tries. Everyone in the family gets the same word, and it changes at midnight Central. Tap any box to put a letter there.</p>}
+      {!guesses.length && <p className="hint center-text">Guess today's 5-letter word in 6 tries. Tap ? for how to play.</p>}
 
       <div className="dw-grid" aria-label="Your guesses">
         {rows.map((r, i) => (
@@ -188,10 +201,12 @@ export function DailyWord({ member }: { member: Member }) {
 
       {done ? (
         <div className="card dw-done">
+          {party && <Confetti />}
           <h3>{play?.solved ? `Got it in ${guesses.length}! 🎉` : `The word was ${play?.answer?.toUpperCase()}`}</h3>
           <p>
-            +{play?.points} points{(play?.streak ?? 0) > 1 ? ` · 🔥 ${play?.streak}-day streak` : ''}
+            +{play?.points} points{(play?.streak ?? 0) > 1 ? ` · ${play?.streak} solved in a row` : ''}
           </p>
+          <StreakBadge uid={member.uid} />
           <button className="primary" onClick={share} disabled={shared}>
             {shared ? 'Shared to chat ✓' : 'Share my result in the chat'}
           </button>

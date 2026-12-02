@@ -6,6 +6,7 @@ import { ModeButtons, RecentGames } from '../common/Phases';
 import { formatDuration } from '../letterGrid/logic';
 import { createWordGuessGame, type WordGuessGame } from './api';
 import { perRoundLabel, roundSeconds } from './logic';
+import { HowToLink } from '../../components/HowToPlay';
 
 export function WordGuessSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -36,6 +37,7 @@ export function WordGuessSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/word-guess.png" alt="" width="40" height="40" />Word Guess</h2>
+        <HowToLink game="word-guess" />
       </header>
 
       <a className="card menu-item" href="#/games/daily-word">

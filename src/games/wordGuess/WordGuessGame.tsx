@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNow } from '../../lib/useNow';
 import type { Member } from '../../lib/useMember';
 import { beginPlay, markDone, saveWords, submitPlay, type Play } from '../common/api';
-import { CloseEarly, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
+import { CloseEarly, modeTitle, Countdown, Lobby, ms, RecordResult, TurnIntro, useGame, useMyPlay, usePlays } from '../common/Phases';
 import type { WordGuessGame as Game } from './api';
 import { GuessTiles } from './GuessBoard';
 import { GuessRunner } from './GuessRunner';
 import { perRoundLabel, roundResult, scoreWordGuess } from './logic';
 import { useGuessLists } from './words';
+import { Loading, GameMissing } from '../../components/Loading';
 
 export function WordGuessGame({ gameId, member }: { gameId: string; member: Member }) {
   const game = useGame<Game>(gameId);
@@ -15,8 +16,8 @@ export function WordGuessGame({ gameId, member }: { gameId: string; member: Memb
   const lists = useGuessLists();
   const now = useNow(500);
 
-  if (game === undefined || myPlay === undefined || !lists) return <p className="center">Loading game…</p>;
-  if (game === null) return <p className="center">This game doesn't exist anymore.</p>;
+  if (game === undefined || myPlay === undefined || !lists) return <Loading text="Loading game" />;
+  if (game === null) return <GameMissing />;
 
   const endsAt = ms(game.endsAt);
   const startAt = ms(game.startAt);
@@ -60,7 +61,7 @@ export function WordGuessGame({ gameId, member }: { gameId: string; member: Memb
     <section className="lg">
       <header className="lg-head">
         <a href="#/games/word-guess" className="link">‹ Word Guess</a>
-        <h2>{game.mode === 'live' ? 'Live game' : 'Take turns'}</h2>
+        <h2>{modeTitle(game.mode)}</h2>
         <span className="badge">
           {wordsText} · {perRoundLabel(game.perRound)}
         </span>
@@ -86,14 +87,14 @@ function PlayRound({ game, member, play, deadline, valid }: { game: Game; member
     submitPlay(game.id, member.uid, rounds).catch(() => undefined);
   }, [game.id, member.uid]);
 
-  if (!play) return <p className="center">Starting…</p>;
+  if (!play) return <Loading text="Starting" />;
   return <GuessRunner valid={valid} words={game.words} perRound={game.perRound} deadline={deadline} initial={play.words} onRound={onRound} onFinish={onFinish} />;
 }
 
 function Results({ game, member, valid }: { game: Game; member: Member; valid: Set<string> }) {
   const plays = usePlays(game.id);
   const now = useNow(1000);
-  if (!plays) return <p className="center">Loading results…</p>;
+  if (!plays) return <Loading text="Loading results" />;
 
   const done = plays.filter((p) => p.submittedAt);
   const endsAt = ms(game.endsAt);

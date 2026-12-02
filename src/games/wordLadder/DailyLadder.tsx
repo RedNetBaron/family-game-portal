@@ -8,6 +8,10 @@ import type { Member } from '../../lib/useMember';
 import { useNow } from '../../lib/useNow';
 import { ladderText, LadderBoard, Word } from './LadderBoard';
 import { useLadderLists } from './words';
+import { useTimeCues } from '../../lib/feedback';
+import { StreakBadge } from '../../components/StreakBadge';
+import { HowToLink } from '../../components/HowToPlay';
+import { Loading } from '../../components/Loading';
 
 type MyPlay = {
   start: string;
@@ -104,6 +108,7 @@ export function DailyLadder({ member }: { member: Member }) {
   const deadline = startedAt !== null ? startedAt + DAILY_SECONDS * 1000 : null;
   const left = deadline !== null ? Math.max(0, (deadline - now) / 1000) : DAILY_SECONDS;
   const playing = !!play && !play.done;
+  useTimeCues(left, playing && deadline !== null);
 
   useEffect(() => {
     if (playing && deadline !== null && now > deadline) submit();
@@ -125,7 +130,7 @@ export function DailyLadder({ member }: { member: Member }) {
     setShared(true);
   }
 
-  if (play === undefined || !lists) return <p className="center">Loading today's ladder…</p>;
+  if (play === undefined || !lists) return <Loading text="Loading today's ladder" />;
   const others = scores.filter((s) => s.uid !== member.uid);
 
   return (
@@ -133,6 +138,7 @@ export function DailyLadder({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games/word-ladder" className="link">‹ Word Ladder</a>
         <h2 className="with-icon"><img src="/icons/daily-ladder.png" alt="" width="40" height="40" />Daily Ladder</h2>
+        <HowToLink game="daily-ladder" />
         <span className="badge">{new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
       </header>
 
@@ -193,6 +199,7 @@ export function DailyLadder({ member }: { member: Member }) {
                 : "Didn't reach the goal this time"}
           </h3>
           <p>+{play.points} {play.points === 1 ? 'point' : 'points'}</p>
+          <StreakBadge uid={member.uid} />
           {!!play.words?.length && <p className="hint">Yours: {ladderText([play.start, ...play.words])}</p>}
           {oneWay && (
             <p className="hint">

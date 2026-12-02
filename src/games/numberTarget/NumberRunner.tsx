@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { bestSolution, type Puzzle } from '../../../functions/shared/numbers.js';
 import { NumberBoard } from './NumberBoard';
 import { encodeRound, REVEAL_SECONDS, roundResult } from './logic';
+import { useTimeCues } from '../../lib/feedback';
+import { Loading } from '../../components/Loading';
 
 type Props = {
   puzzles: Puzzle[];
@@ -53,6 +55,7 @@ export function NumberRunner({ puzzles, perRound, deadline, initial, onRound, on
   }
 
   const left = Math.max(0, perRound - (now - roundStart) / 1000);
+  useTimeCues(left, !revealing && index < puzzles.length);
 
   useEffect(() => {
     if (!revealing && left <= 0 && index < puzzles.length) lock();
@@ -67,7 +70,7 @@ export function NumberRunner({ puzzles, perRound, deadline, initial, onRound, on
   const p = puzzles[Math.min(index, puzzles.length - 1)];
   const solution = useMemo(() => (revealing ? bestSolution(p.numbers, p.target) : null), [revealing, p]);
 
-  if (index >= puzzles.length) return <p className="center">Turning in your answers…</p>;
+  if (index >= puzzles.length) return <Loading text="Turning in your answers" />;
 
   const score = rounds.reduce((s, r, i) => s + roundResult(puzzles[i], r, perRound).points, 0);
   const mine = revealing ? roundResult(p, rounds[index], perRound) : null;

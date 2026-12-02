@@ -17,7 +17,7 @@ export function gamePlayEvent(gameId, uid, game, play) {
   const at = ms(play?.startedAt) ?? ms(game.startAt) ?? ms(game.createdAt) ?? Date.now();
   return {
     type: game.type,
-    mode: game.mode === 'turns' ? 'turns' : 'live',
+    mode: game.mode === 'turns' || game.mode === 'solo' ? game.mode : 'live',
     gameKey: gameId,
     playKey: `${gameId}_${uid}`,
     uid,
