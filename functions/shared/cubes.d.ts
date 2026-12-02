@@ -1,0 +1,14 @@
+export type CubeLevel = 'easy' | 'medium' | 'hard';
+export const LEVELS: CubeLevel[];
+export const LEVEL_RULES: Record<CubeLevel, { rows: [number, number]; cols: [number, number]; maxH: number; total: [number, number]; hidden: [number, number] }>;
+export const DAILY_LEVEL: CubeLevel;
+export const DAILY_SECONDS: number;
+export const DAILY_GRACE_SECONDS: number;
+export function parsePile(pile: string): number[][];
+export function pileString(heights: number[][]): string;
+export function countCubes(pile: string): number;
+export function hiddenCubes(pile: string | number[][]): string[];
+export function isFair(heights: number[][]): boolean;
+export function makePile(level?: CubeLevel, rand?: () => number): string;
+export function roundPoints(guess: number | null | undefined, answer: number, ms: number, seconds: number): number;
+export function dailyCubesPoints(guess: number | null | undefined, answer: number): number;

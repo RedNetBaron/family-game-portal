@@ -9,6 +9,7 @@ export const GAME_NAMES = {
   wordLadder: 'Word Ladder',
   wordGuess: 'Word Guess',
   memoryPoker: 'Memory Poker',
+  cubeCount: 'Cube Count',
 };
 
 /** How long before a take-turns game closes we remind people who haven't played. */

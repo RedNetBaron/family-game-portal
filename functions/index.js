@@ -10,6 +10,7 @@ import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyw
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
 import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings, familyStandings } from './shared/scoring.js';
 import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, replyMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
+import { DAILY_GRACE_SECONDS as CUBES_GRACE, DAILY_LEVEL as CUBES_LEVEL, DAILY_SECONDS as CUBES_SECONDS, countCubes, dailyCubesPoints, makePile } from './shared/cubes.js';
 import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 
 initializeApp();
@@ -364,6 +365,71 @@ export const dailyLadder = onCall(async (req) => {
       tx.set(playRef, { ...result, done: true, finishedAt: FieldValue.serverTimestamp() }, { merge: true });
       tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyLadder', solved: r.solved, steps: r.steps, par, points, seconds, finishedAt: FieldValue.serverTimestamp() });
       return { ...result, start, end, par };
+    });
+  }
+
+  throw new HttpsError('invalid-argument', 'Unknown action.');
+});
+
+/** Today's Daily Cubes pile, picked the first time anyone starts. Never readable by the app. */
+async function cubesFor(day) {
+  const ref = db.collection('dailySecrets').doc(`cc_${day}`);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists) return snap.get('pile');
+    const pile = makePile(CUBES_LEVEL);
+    tx.set(ref, { pile, createdAt: FieldValue.serverTimestamp() });
+    return pile;
+  });
+}
+
+/**
+ * Daily Cubes. action 'start' starts your 60-second clock and returns today's pile;
+ * action 'submit' takes your one guess and records your score.
+ */
+export const dailyCubes = onCall(async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const member = await db.collection('members').doc(uid).get();
+  if (!member.exists) throw new HttpsError('permission-denied', 'Family members only.');
+  const now = Date.now();
+  const today = familyDay(now);
+  const name = member.get('name');
+
+  if (req.data?.action === 'start') {
+    const pile = await cubesFor(today);
+    const playRef = db.collection('dailyPlays').doc(`cc_${today}_${uid}`);
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (play.exists) return { day: today, pile: play.get('pile'), startedAt: play.get('startedAt').toMillis(), serverNow: now, done: !!play.get('done') };
+      tx.set(playRef, { uid, name, day: today, game: 'dailyCubes', pile, startedAt: Timestamp.fromMillis(now), done: false });
+      return { day: today, pile, startedAt: now, serverNow: now, done: false };
+    });
+  }
+
+  if (req.data?.action === 'submit') {
+    // A pile started just before midnight can be guessed just after it.
+    const day = req.data?.day === previousDay(today) ? previousDay(today) : today;
+    const raw = Number(req.data?.guess);
+    const guess = Number.isInteger(raw) && raw >= 0 && raw < 1000 ? raw : null;
+    const playRef = db.collection('dailyPlays').doc(`cc_${day}_${uid}`);
+    const scoreRef = db.collection('dailyScores').doc(`cc_${day}_${uid}`);
+    return db.runTransaction(async (tx) => {
+      const play = await tx.get(playRef);
+      if (!play.exists) throw new HttpsError('failed-precondition', 'Start the pile first.');
+      if (play.get('done')) throw new HttpsError('failed-precondition', 'You already guessed today.');
+      const startedAt = play.get('startedAt').toMillis();
+      const late = now > startedAt + (CUBES_SECONDS + CUBES_GRACE) * 1000;
+      const pile = play.get('pile');
+      const answer = countCubes(pile);
+      const counted = late ? null : guess;
+      const off = counted === null ? null : Math.abs(counted - answer);
+      const points = dailyCubesPoints(counted, answer);
+      const seconds = Math.max(1, Math.min(CUBES_SECONDS, Math.round((now - startedAt) / 1000)));
+      const result = { guess: counted, answer, off, points, seconds, late };
+      tx.set(playRef, { ...result, done: true, finishedAt: FieldValue.serverTimestamp() }, { merge: true });
+      tx.set(scoreRef, { uid, name, day, month: day.slice(0, 7), game: 'dailyCubes', solved: off === 0, guess: counted, answer, off, points, seconds, finishedAt: FieldValue.serverTimestamp() });
+      return { ...result, pile };
     });
   }
 

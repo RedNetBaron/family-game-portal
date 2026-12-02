@@ -20,6 +20,8 @@ import { MathSprintSetup } from './games/mathSprint/MathSprintSetup';
 import { WordLadderSetup } from './games/wordLadder/WordLadderSetup';
 import { DailyLadder } from './games/wordLadder/DailyLadder';
 import { MemoryPokerSetup } from './games/memoryPoker/MemoryPokerSetup';
+import { CubeCountSetup } from './games/cubeCount/CubeCountSetup';
+import { DailyCubes } from './games/cubeCount/DailyCubes';
 import { Welcome } from './pages/Welcome';
 import { ConnectionBanner } from './components/ConnectionBanner';
 import { HowToPlayHost } from './components/HowToPlay';
@@ -83,6 +85,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <DailyTarget member={member} />
         ) : hash === '#/games/daily-ladder' ? (
           <DailyLadder member={member} />
+        ) : hash === '#/games/daily-cubes' ? (
+          <DailyCubes member={member} />
         ) : tab === 'scores' ? (
           <Scores member={member} />
         ) : hash === '#/games/trivia' ? (
@@ -95,6 +99,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <WordLadderSetup member={member} />
         ) : hash === '#/games/memory-poker' ? (
           <MemoryPokerSetup member={member} />
+        ) : hash === '#/games/cube-count' ? (
+          <CubeCountSetup member={member} />
         ) : hash === '#/games/category-dash' ? (
           <CategoryDashSetup member={member} />
         ) : hash === '#/games/letter-grid' ? (

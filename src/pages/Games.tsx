@@ -27,6 +27,12 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     icon: '/icons/daily-ladder.png',
   },
   {
+    name: 'Daily Cubes',
+    blurb: 'One pile of cubes a day for the whole family. One guess, 60 seconds.',
+    href: '#/games/daily-cubes',
+    icon: '/icons/daily-cubes.png',
+  },
+  {
     name: 'Word Guess',
     blurb: 'Daily Word, anytime. A fresh mystery word every round. Six guesses.',
     href: '#/games/word-guess',
@@ -68,12 +74,19 @@ const games: { name: string; blurb: string; href: string | null; icon: string }[
     href: '#/games/memory-poker',
     icon: '/icons/memory-poker.png',
   },
+  {
+    name: 'Cube Count',
+    blurb: 'Spin a pile of cubes and guess how many are in it, buried ones too.',
+    href: '#/games/cube-count',
+    icon: '/icons/cube-count.png',
+  },
 ];
 
 const DAILY_LINKS: Record<string, string> = {
   dailyWord: '#/games/daily-word',
   dailyTarget: '#/games/daily-target',
   dailyLadder: '#/games/daily-ladder',
+  dailyCubes: '#/games/daily-cubes',
 };
 
 export function Games({ waiting, uid }: { waiting: Waiting[]; uid: string }) {

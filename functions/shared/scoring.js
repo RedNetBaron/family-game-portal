@@ -21,10 +21,12 @@ export const GAME_LABELS = {
   wordGuess: 'Word Guess',
   dailyLadder: 'Daily Ladder',
   memoryPoker: 'Memory Poker',
+  cubeCount: 'Cube Count',
+  dailyCubes: 'Daily Cubes',
 };
 
 /** Daily puzzles (scored by the server into dailyScores). Docs without a game field are Daily Word. */
-export const DAILY_GAMES = ['dailyWord', 'dailyTarget', 'dailyLadder'];
+export const DAILY_GAMES = ['dailyWord', 'dailyTarget', 'dailyLadder', 'dailyCubes'];
 export const dailyGameOf = (d) => d.game || 'dailyWord';
 
 /** 'YYYY-MM-DD' in the family's time zone. */

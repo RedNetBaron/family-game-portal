@@ -22,6 +22,7 @@ const SETUP_PAGE: Record<string, string> = {
   wordLadder: 'word-ladder',
   wordGuess: 'word-guess',
   memoryPoker: 'memory-poker',
+  cubeCount: 'cube-count',
 };
 
 export const ms = (t: { toMillis(): number } | null | undefined) => (t ? t.toMillis() : null);

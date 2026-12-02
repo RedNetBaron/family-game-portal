@@ -37,6 +37,16 @@ export const HOW_TO: Record<string, HowTo> = {
       'The fewest possible steps scores the most points.',
     ],
   },
+  'daily-cubes': {
+    name: 'Daily Cubes',
+    icon: '/icons/daily-cubes.png',
+    steps: [
+      'Count the cubes in today\u2019s pile. Everyone in the family gets the same pile.',
+      'Drag the pile to spin it and tilt it. Towers are always solid, so a cube you can\u2019t see sits under one you can.',
+      'You have 60 seconds and one guess.',
+      'Exact scores 5 points, off by 1 = 4, off by 2 = 3, within 5 = 2, and 1 point for playing.',
+    ],
+  },
   'word-guess': {
     name: 'Word Guess',
     icon: '/icons/word-guess.png',
@@ -97,6 +107,16 @@ export const HOW_TO: Record<string, HowTo> = {
       'One point per right answer. Everyone gets the same problems in the same order.',
     ],
   },
+  'cube-count': {
+    name: 'Cube Count',
+    icon: '/icons/cube-count.png',
+    steps: [
+      'A pile of cubes sits on a turntable. Drag it to spin it around and tilt it up or down.',
+      'Towers are always solid, with no gaps underneath, so every cube you can\u2019t see is under one you can. Add up each tower\u2019s height.',
+      'Type how many cubes you count and tap Guess. One guess per pile.',
+      'Exact = 10 points plus up to 5 for speed. Off by 1 = 6, off by 2 = 3. Afterward the buried cubes light up in blue.',
+    ],
+  },
   'memory-poker': {
     name: 'Memory Poker',
     icon: '/icons/memory-poker.png',
@@ -117,6 +137,7 @@ const TYPE_KEYS: Record<string, string> = {
   wordLadder: 'word-ladder',
   wordGuess: 'word-guess',
   memoryPoker: 'memory-poker',
+  cubeCount: 'cube-count',
 };
 
 const OPEN_EVENT = 'openhowto';

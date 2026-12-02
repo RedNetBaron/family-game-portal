@@ -17,6 +17,8 @@ export const GAME_NAMES: Record<string, string> = {
   wordGuess: 'Word Guess',
   dailyLadder: 'Daily Ladder',
   memoryPoker: 'Memory Poker',
+  cubeCount: 'Cube Count',
+  dailyCubes: 'Daily Cubes',
 };
 
 /** A live lobby older than this is treated as abandoned. */
@@ -70,6 +72,11 @@ export function useWaiting(uid: string): Waiting[] {
     setLadderDone(null);
     return onSnapshot(doc(db, 'dailyScores', `wl_${day}_${uid}`), (s) => setLadderDone(s.exists()), () => setLadderDone(null));
   }, [day, uid]);
+  const [cubesDone, setCubesDone] = useState<boolean | null>(null);
+  useEffect(() => {
+    setCubesDone(null);
+    return onSnapshot(doc(db, 'dailyScores', `cc_${day}_${uid}`), (s) => setCubesDone(s.exists()), () => setCubesDone(null));
+  }, [day, uid]);
   const waiting = waitingFor(games, uid, now);
   if (dailyDone === false) {
     waiting.push({
@@ -89,6 +96,14 @@ export function useWaiting(uid: string): Waiting[] {
   if (ladderDone === false) {
     waiting.push({
       game: { id: `daily-ladder-${day}`, type: 'dailyLadder', createdByName: 'today', mode: 'turns' } as BaseGame,
+      kind: 'daily',
+      hoursLeft: 0,
+    });
+  }
+
+  if (cubesDone === false) {
+    waiting.push({
+      game: { id: `daily-cubes-${day}`, type: 'dailyCubes', createdByName: 'today', mode: 'turns' } as BaseGame,
       kind: 'daily',
       hoursLeft: 0,
     });
