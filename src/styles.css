@@ -949,6 +949,16 @@ button.brand { background: none; border: none; padding: 0; font: inherit; font-w
 :root[data-text='large'] .dw > .hint.center-text:first-of-type, :root[data-text='xl'] .dw > .hint.center-text:first-of-type { display: none; }
 :root[data-text='large'] .dw-row, :root[data-text='xl'] .dw-row { grid-template-columns: repeat(5, clamp(34px, min(15vw, calc((100dvh - 410px) / 6.4)), 58px)); }
 
+/* What's new popup (once per release) */
+.sheet.whats-new { gap: 0.6rem; padding-top: 1rem; padding-bottom: 0; }
+.whats-new-logo { margin: 0 auto; border-radius: 50%; width: 64px; height: 64px; }
+.sheet.whats-new h3 { margin: 0; color: var(--gold); font-size: 1.4rem; }
+.whats-new-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; text-align: left; }
+.whats-new-list li { background: var(--surface-2); border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.95rem; line-height: 1.35; }
+.whats-new-list li.plain { background: none; padding: 0 0.2rem; color: var(--muted); }
+.sheet.whats-new > .primary { position: sticky; bottom: 0; margin: 0.2rem -0.2rem 0; box-shadow: 0 -14px 14px var(--surface); }
+.sheet.whats-new::after { content: ''; display: block; height: 1rem; flex: none; }
+
 /* Word Guess (Daily Word, anytime) */
 .wg { gap: 0.7rem; }
 .wg .dw-row { grid-template-columns: repeat(5, clamp(32px, min(14vw, calc((100dvh - 460px) / 6.4)), 54px)); }

@@ -23,6 +23,7 @@ import { Welcome } from './pages/Welcome';
 import { ConnectionBanner } from './components/ConnectionBanner';
 import { HowToPlayHost } from './components/HowToPlay';
 import { InstallTip } from './components/InstallTip';
+import { WhatsNewPopup } from './components/WhatsNewPopup';
 import { Loading } from './components/Loading';
 
 export function App() {
@@ -106,6 +107,7 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
       {logoOpen && <LogoSheet member={member} onClose={() => setLogoOpen(false)} />}
       <HowToPlayHost hash={hash} uid={member.uid} />
       {!gameId && !hash.startsWith('#/games/') && <InstallTip />}
+      {!gameId && !hash.startsWith('#/games/') && <WhatsNewPopup />}
       <nav className="tabs">
         <a className={tab === 'chat' ? 'active' : ''} href="#/chat">
           <img src="/icons/chat.png" alt="" width="34" height="34" />
