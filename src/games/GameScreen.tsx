@@ -1,3 +1,4 @@
+import { Loading, GameMissing } from '../components/Loading';
 import type { Member } from '../lib/useMember';
 import { CategoryDashGame } from './categoryDash/CategoryDashGame';
 import type { BaseGame } from './common/api';
@@ -8,7 +9,6 @@ import { NumberTargetGame } from './numberTarget/NumberTargetGame';
 import { MathSprintGame } from './mathSprint/MathSprintGame';
 import { WordLadderGame } from './wordLadder/WordLadderGame';
 import { WordGuessGame } from './wordGuess/WordGuessGame';
-import { Loading, GameMissing } from '../components/Loading';
 
 /** Opens a game by id, whatever its type. */
 export function GameScreen({ gameId, member }: { gameId: string; member: Member }) {

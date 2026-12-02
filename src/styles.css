@@ -809,14 +809,6 @@ button.brand { background: none; border: none; padding: 0; font: inherit; font-w
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
-/* Word Guess (Daily Word, anytime) */
-.wg { gap: 0.7rem; }
-.wg .dw-row { grid-template-columns: repeat(5, clamp(32px, min(14vw, calc((100dvh - 460px) / 6.4)), 54px)); }
-.wg-small { justify-content: start; gap: 2px; margin-top: 4px; }
-.wg-small .dw-row { grid-template-columns: repeat(5, 18px); gap: 2px; }
-.nt-reveal .wg-small { justify-content: center; }
-.wg-small .dw-tile { font-size: 0.65rem; border-width: 1px; border-radius: 3px; }
-
 /* ---------- Polish batch (Dec 2026) ---------- */
 
 /* Easier reading: a slightly bigger base size, brighter gray text, and no tiny labels.
@@ -956,3 +948,11 @@ button.brand { background: none; border: none; padding: 0; font: inherit; font-w
 /* With bigger text, the one-line intro gives way so the whole board fits; the ? card explains the game. */
 :root[data-text='large'] .dw > .hint.center-text:first-of-type, :root[data-text='xl'] .dw > .hint.center-text:first-of-type { display: none; }
 :root[data-text='large'] .dw-row, :root[data-text='xl'] .dw-row { grid-template-columns: repeat(5, clamp(34px, min(15vw, calc((100dvh - 410px) / 6.4)), 58px)); }
+
+/* Word Guess (Daily Word, anytime) */
+.wg { gap: 0.7rem; }
+.wg .dw-row { grid-template-columns: repeat(5, clamp(32px, min(14vw, calc((100dvh - 460px) / 6.4)), 54px)); }
+.wg-small { justify-content: start; gap: 2px; margin-top: 4px; }
+.wg-small .dw-row { grid-template-columns: repeat(5, 18px); gap: 2px; }
+.nt-reveal .wg-small { justify-content: center; }
+.wg-small .dw-tile { font-size: 0.65rem; border-width: 1px; border-radius: 3px; }
