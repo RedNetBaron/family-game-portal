@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import { familyDay, familyMonth, previousDay, previousMonth } from '../../functions/shared/scoring.js';
 import { db } from './firebase';
 import { useNow } from './useNow';
+import { dailyDocId } from './dailies';
+import { dailiesFor } from '../../functions/shared/schedule.js';
 
 /**
  * Dailies streak: how many days in a row someone has played at least one of
- * the Dailies (Daily Word, Daily Target, Daily Ladder, Daily Cubes). A streak is still
+ * the Dailies (whichever are on that day). A streak is still
  * alive today if they played yesterday; it ends after a full day off.
  */
 export type Streak = { days: number; today: boolean };
@@ -24,7 +26,9 @@ export function streakFrom(played: Set<string>, today: string): Streak {
 }
 
 /** The dailyScores document ids for one person on one day, one per Daily. */
-const idsFor = (day: string, uid: string) => [`${day}_${uid}`, `dt_${day}_${uid}`, `wl_${day}_${uid}`, `cc_${day}_${uid}`];
+// Before the weekly schedule, Word, Target, Ladder (and Cubes) were on every day.
+const ALWAYS_BEFORE = ['dailyWord', 'dailyTarget', 'dailyLadder', 'dailyCubes'];
+const idsFor = (day: string, uid: string) => [...new Set([...ALWAYS_BEFORE, ...dailiesFor(day)])].map((g) => dailyDocId(g, day, uid));
 
 const WINDOW = 14;
 

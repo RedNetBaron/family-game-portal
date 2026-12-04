@@ -113,3 +113,66 @@ test('family standings average only members who played', () => {
   assert.deepEqual(tie.map((f) => f.place), [1, 1]);
   assert.deepEqual(familyStandings(rows, undefined), []);
 });
+
+test('weekly schedule: 3 Dailies and 6 games a day, Sunday as Brian set it', async () => {
+  const S = await import('./shared/schedule.js');
+  const { NEW_DAILIES } = await import('./shared/dailies.js');
+  const { DAILY_GAMES } = await import('./shared/scoring.js');
+  assert.deepEqual(S.dailiesFor('2026-12-06'), ['dailyWord', 'dailyLadder', 'dailyCrossword']); // a Sunday
+  assert.equal(S.weekday('2026-12-07'), 1);
+  const matching = { dailyWord: 'wordGuess', dailyLadder: 'wordLadder', dailyCrossword: 'miniCrossword', dailyTrivia: 'trivia', dailyDash: 'categoryDash', dailySprint: 'mathSprint', dailyPoker: 'memoryPoker', dailyCubes: 'cubeCount' };
+  const counts = {};
+  S.DAILY_WEEK.forEach((dailies, w) => {
+    assert.equal(new Set(dailies).size, 3);
+    const games = S.GAMES_WEEK[w];
+    assert.equal(new Set(games).size, 6);
+    games.forEach((g) => assert.ok(S.ANYTIME_GAMES.includes(g), g));
+    dailies.forEach((d) => {
+      assert.ok(DAILY_GAMES.includes(d) || NEW_DAILIES[d], d);
+      assert.ok(!games.includes(matching[d]), `${d} and its game on day ${w}`);
+      counts[d] = (counts[d] || 0) + 1;
+    });
+  });
+  assert.equal(Object.keys(counts).length, 9);
+  Object.values(counts).forEach((n) => assert.ok(n === 2 || n === 3));
+  assert.equal(S.nextDailyDay('dailyCubes', '2026-12-06'), 'Thursday');
+  assert.equal(S.nextDailyDay('dailyTarget', '2026-12-06'), 'tomorrow');
+});
+
+test('mini crossword: grids are real words, all different, with a clue each', async () => {
+  const { createRequire } = await import('node:module');
+  const X = await import('./shared/crossword.js');
+  const index = X.wordIndex(createRequire(import.meta.url)('./shared/crossword-clues.json'));
+  for (let n = 0; n < 30; n++) {
+    const p = X.makeCrossword(index);
+    const { entries } = X.layout(p.grid);
+    assert.equal(p.clues.length, entries.length);
+    const words = entries.map((e) => X.wordAt(p.grid, e));
+    assert.equal(new Set(words).size, words.length);
+    words.forEach((w, i) => assert.equal(index.clues[w], p.clues[i]));
+    assert.ok(X.isSolved(p.grid, p.grid.map((r) => r.replace(/#/g, ' '))));
+    assert.equal(X.isSolved(p.grid, X.blankGrid(p.grid)), false);
+    assert.equal(X.layout(X.blankGrid(p.grid)).entries.length, entries.length);
+  }
+  assert.deepEqual(X.cleanFill(['AB', null, 'xyz12']), ['ab   ', '     ', 'xyz  ', '     ', '     ']);
+  assert.equal(X.dailyCrosswordPoints(true, 45), 5);
+  assert.equal(X.dailyCrosswordPoints(true, 300), 2);
+  assert.equal(X.dailyCrosswordPoints(false, 30), 1);
+});
+
+test('new Dailies: points stay between 1 and 5', async () => {
+  const D = await import('./shared/dailies.js');
+  assert.equal(D.dailyTriviaPoints(0), 1);
+  assert.equal(D.dailyTriviaPoints(5), 5);
+  assert.equal(D.dailySprintPoints(22), 5);
+  assert.equal(D.dailySprintPoints(12), 3);
+  assert.equal(D.dailySprintPoints(0), 1);
+  assert.deepEqual(D.dashMarks('b', ['Banana', 'apple', 'the Bahamas', 'banana', '']), [true, false, true, false, false]);
+  assert.equal(D.dailyDashPoints([false, false, false, false, false]), 1);
+  const cards = ['AS', 'AH', '2C', '7D', '9S', 'KD', '3H', '4C', '5S', '6H', '8D', 'TC', 'JH', 'QS', '2D', '3C'];
+  const community = ['AD', 'KS', '9H'];
+  const best = D.dailyPokerResult(cards, community, [0, 1]);
+  assert.equal(best.points, 5);
+  assert.equal(D.dailyPokerResult(cards, community, [0]).points, 1);
+  assert.ok(D.dailyPokerResult(cards, community, [2, 3]).points <= 2);
+});

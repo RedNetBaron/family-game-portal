@@ -1,0 +1,18 @@
+export const SIZE: number;
+export const DAILY_SECONDS: number;
+export const DAILY_GRACE_SECONDS: number;
+export const PATTERNS: string[][];
+export type Entry = { dir: 'a' | 'd'; num: number; row: number; col: number; len: number };
+export type WordIndex = { clues: Record<string, string>; byLen: Record<string, string[]>; pos: unknown };
+export type Crossword = { grid: string[]; clues: string[] };
+export function layout(rows: string[]): { numbers: number[][]; entries: Entry[] };
+export function cellsOf(e: Entry): [number, number][];
+export function wordAt(rows: string[], e: Entry): string;
+export function wordIndex(clues: Record<string, string>): WordIndex;
+export function makeCrossword(index: WordIndex, rand?: () => number): Crossword;
+export function blankGrid(grid: string[]): string[];
+export function cleanFill(fill: unknown): string[];
+export function isSolved(grid: string[], fill: string[]): boolean;
+export function rightWords(grid: string[], fill: string[]): number;
+export function dailyCrosswordPoints(solved: boolean, seconds: number): number;
+export function roundPoints(grid: string[], fill: string[], ms: number, seconds: number): number;

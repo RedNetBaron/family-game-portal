@@ -145,6 +145,7 @@ export const dailyGuess = onCall(async (req) => {
     const guesses = play.exists ? play.get('guesses') : [];
     const marks = play.exists ? play.get('marks') : [];
     if (play.exists && play.get('done')) throw new HttpsError('failed-precondition', 'You already finished today.');
+    if (!play.exists) onToday('dailyWord', day);
     guesses.push(guess);
     marks.push(markGuess(guess, answer));
     const solved = guess === answer;
@@ -199,6 +200,7 @@ export const dailyTarget = onCall(async (req) => {
       if (play.exists) {
         return { day: today, numbers: play.get('numbers'), target: play.get('target'), startedAt: play.get('startedAt').toMillis(), serverNow: now, done: !!play.get('done') };
       }
+      onToday('dailyTarget', today);
       tx.set(playRef, { uid, name, day: today, game: 'dailyTarget', ...puzzle, startedAt: Timestamp.fromMillis(now), done: false });
       return { day: today, ...puzzle, startedAt: now, serverNow: now, done: false };
     });
@@ -340,6 +342,7 @@ export const dailyLadder = onCall(async (req) => {
       if (play.exists) {
         return { day: today, start: play.get('start'), end: play.get('end'), par: play.get('par'), startedAt: play.get('startedAt').toMillis(), serverNow: now, done: !!play.get('done') };
       }
+      onToday('dailyLadder', today);
       tx.set(playRef, { uid, name, day: today, game: 'dailyLadder', ...puzzle, startedAt: Timestamp.fromMillis(now), done: false });
       return { day: today, ...puzzle, startedAt: now, serverNow: now, done: false };
     });
@@ -402,6 +405,7 @@ export const dailyCubes = onCall(async (req) => {
     return db.runTransaction(async (tx) => {
       const play = await tx.get(playRef);
       if (play.exists) return { day: today, pile: play.get('pile'), startedAt: play.get('startedAt').toMillis(), serverNow: now, done: !!play.get('done') };
+      onToday('dailyCubes', today);
       tx.set(playRef, { uid, name, day: today, game: 'dailyCubes', pile, startedAt: Timestamp.fromMillis(now), done: false });
       return { day: today, pile, startedAt: now, serverNow: now, done: false };
     });
@@ -435,3 +439,20 @@ export const dailyCubes = onCall(async (req) => {
 
   throw new HttpsError('invalid-argument', 'Unknown action.');
 });
+
+// Dailies added Dec 2026 (Crossword, Trivia, Sprint, Poker, Dash). Kept in one block so other changes merge cleanly.
+import { dailyPuzzle as handleDailyPuzzle } from './daily-puzzles.js';
+import { isDailyOn, nextDailyDay } from './shared/schedule.js';
+
+export const dailyPuzzle = onCall(async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const member = await db.collection('members').doc(uid).get();
+  if (!member.exists) throw new HttpsError('permission-denied', 'Family members only.');
+  return handleDailyPuzzle(db, { FieldValue, Timestamp }, uid, member.get('name'), req.data);
+});
+
+/** The weekly schedule: a Daily can only be started on its days. */
+function onToday(game, day) {
+  if (!isDailyOn(game, day)) throw new HttpsError('failed-precondition', `Not today. It's back ${nextDailyDay(game, day)}.`);
+}

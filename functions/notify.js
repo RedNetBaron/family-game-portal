@@ -10,6 +10,7 @@ export const GAME_NAMES = {
   wordGuess: 'Word Guess',
   memoryPoker: 'Memory Poker',
   cubeCount: 'Cube Count',
+  miniCrossword: 'Mini Crossword',
 };
 
 /** How long before a take-turns game closes we remind people who haven't played. */

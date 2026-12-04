@@ -38,6 +38,12 @@ const BOARDS = [
   { id: 'memoryPoker', label: GAME_LABELS.memoryPoker },
   { id: 'dailyCubes', label: GAME_LABELS.dailyCubes },
   { id: 'cubeCount', label: GAME_LABELS.cubeCount },
+  { id: 'dailyCrossword', label: GAME_LABELS.dailyCrossword },
+  { id: 'miniCrossword', label: GAME_LABELS.miniCrossword },
+  { id: 'dailyTrivia', label: GAME_LABELS.dailyTrivia },
+  { id: 'dailySprint', label: GAME_LABELS.dailySprint },
+  { id: 'dailyPoker', label: GAME_LABELS.dailyPoker },
+  { id: 'dailyDash', label: GAME_LABELS.dailyDash },
 ];
 
 /** Games no longer on the Games tab: their board shows only in months that have their scores. */
