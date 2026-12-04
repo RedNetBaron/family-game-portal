@@ -3,6 +3,7 @@ import type { Member } from '../../lib/useMember';
 import type { Mode } from '../common/api';
 import { ModeButtons, RecentGames } from '../common/Phases';
 import { HowToLink } from '../../components/HowToPlay';
+import { DailyLink } from '../../components/DailyLink';
 import { createCubeCountGame, type CubeCountGame } from './api';
 import { LEVEL_INFO, MAX_PER_ROUND, MIN_PER_ROUND, PER_ROUND_PRESETS, perRoundLabel, ROUND_COUNTS, type CubeLevel } from './logic';
 
@@ -39,13 +40,7 @@ export function CubeCountSetup({ member }: { member: Member }) {
         <HowToLink game="cube-count" />
       </header>
 
-      <a className="card menu-item" href="#/games/daily-cubes">
-        <span>
-          <strong>🧊 Daily Cubes</strong>
-          <small>One pile a day for the whole family, one guess, 60 seconds. Counts toward the monthly scoreboard.</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </a>
+      <DailyLink game="dailyCubes" />
 
       <article className="card game">
         <h3>New game</h3>

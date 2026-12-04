@@ -222,6 +222,16 @@ service cloud.firestore {
         && d.piles.size() <= 5;
     }
 
+    function validMiniCrossword(d) {
+      return d.type == 'miniCrossword'
+        && d.perRound is int
+        && d.perRound >= 60
+        && d.perRound <= 600
+        && d.puzzles is list
+        && d.puzzles.size() >= 1
+        && d.puzzles.size() <= 3;
+    }
+
     // Games. Any member can start one; the creator controls the start of a live game.
     match /games/{gameId} {
       allow read: if isMember();
@@ -239,7 +249,8 @@ service cloud.firestore {
           || validWordLadder(request.resource.data)
           || validWordGuess(request.resource.data)
           || validMemoryPoker(request.resource.data)
-          || validCubeCount(request.resource.data));
+          || validCubeCount(request.resource.data)
+          || validMiniCrossword(request.resource.data));
       // Members may add themselves to the player list.
       allow update: if isMember() && (
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])

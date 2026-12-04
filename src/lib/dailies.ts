@@ -1,3 +1,7 @@
+import { doc, onSnapshot } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+import { db } from './firebase';
+
 // Every Daily in one place: names, links, icons, and the id prefix of its dailyScores docs.
 // Which Dailies are on which day is in functions/shared/schedule.js.
 
@@ -19,4 +23,19 @@ export const DAILIES: Record<string, DailyInfo> = {
 export function dailyDocId(game: string, day: string, uid: string): string {
   const p = DAILIES[game]?.prefix;
   return p ? `${p}_${day}_${uid}` : `${day}_${uid}`;
+}
+
+/** Which of these Dailies this person has finished on a day (missing until known). */
+export function useDailyDone(uid: string, day: string, games: string[]): Record<string, boolean> {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const key = games.join();
+  useEffect(() => {
+    setDone({});
+    const stops = games.map((g) =>
+      onSnapshot(doc(db, 'dailyScores', dailyDocId(g, day, uid)), (s) => setDone((d) => ({ ...d, [g]: s.exists() })), () => undefined),
+    );
+    return () => stops.forEach((s) => s());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid, day, key]);
+  return done;
 }

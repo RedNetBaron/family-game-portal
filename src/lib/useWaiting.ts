@@ -1,7 +1,7 @@
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { familyDay } from '../../functions/shared/scoring.js';
 import { dailiesFor } from '../../functions/shared/schedule.js';
-import { dailyDocId, DAILIES } from './dailies';
+import { DAILIES, useDailyDone } from './dailies';
 import { useEffect, useState } from 'react';
 import type { BaseGame } from '../games/common/api';
 import { db } from './firebase';
@@ -62,16 +62,7 @@ export function useWaiting(uid: string): Waiting[] {
   const day = familyDay(now);
   // Today's Dailies (the weekly schedule) that this member hasn't finished yet.
   const todays = dailiesFor(day);
-  const [done, setDone] = useState<Record<string, boolean>>({});
-  useEffect(() => {
-    setDone({});
-    const stops = todays.map((g) =>
-      onSnapshot(doc(db, 'dailyScores', dailyDocId(g, day, uid)), (s) => setDone((d) => ({ ...d, [g]: s.exists() })), () => undefined),
-    );
-    return () => stops.forEach((s) => s());
-    // todays only changes with day
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day, uid]);
+  const done = useDailyDone(uid, day, todays);
   const waiting = waitingFor(games, uid, now);
   for (const g of todays) {
     if (done[g] !== false) continue;

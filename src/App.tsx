@@ -22,6 +22,12 @@ import { DailyLadder } from './games/wordLadder/DailyLadder';
 import { MemoryPokerSetup } from './games/memoryPoker/MemoryPokerSetup';
 import { CubeCountSetup } from './games/cubeCount/CubeCountSetup';
 import { DailyCubes } from './games/cubeCount/DailyCubes';
+import { MiniCrosswordSetup } from './games/miniCrossword/MiniCrosswordSetup';
+import { DailyCrossword } from './games/miniCrossword/DailyCrossword';
+import { DailyTrivia } from './games/trivia/DailyTrivia';
+import { DailySprint } from './games/mathSprint/DailySprint';
+import { DailyPoker } from './games/memoryPoker/DailyPoker';
+import { DailyDash } from './games/categoryDash/DailyDash';
 import { Welcome } from './pages/Welcome';
 import { ConnectionBanner } from './components/ConnectionBanner';
 import { HowToPlayHost } from './components/HowToPlay';
@@ -87,6 +93,16 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <DailyLadder member={member} />
         ) : hash === '#/games/daily-cubes' ? (
           <DailyCubes member={member} />
+        ) : hash === '#/games/daily-crossword' ? (
+          <DailyCrossword member={member} />
+        ) : hash === '#/games/daily-trivia' ? (
+          <DailyTrivia member={member} />
+        ) : hash === '#/games/daily-sprint' ? (
+          <DailySprint member={member} />
+        ) : hash === '#/games/daily-poker' ? (
+          <DailyPoker member={member} />
+        ) : hash === '#/games/daily-dash' ? (
+          <DailyDash member={member} />
         ) : tab === 'scores' ? (
           <Scores member={member} />
         ) : hash === '#/games/trivia' ? (
@@ -99,6 +115,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <WordLadderSetup member={member} />
         ) : hash === '#/games/memory-poker' ? (
           <MemoryPokerSetup member={member} />
+        ) : hash === '#/games/mini-crossword' ? (
+          <MiniCrosswordSetup member={member} />
         ) : hash === '#/games/cube-count' ? (
           <CubeCountSetup member={member} />
         ) : hash === '#/games/category-dash' ? (

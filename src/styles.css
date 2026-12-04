@@ -1068,3 +1068,70 @@ button.pc { cursor: pointer; }
 .cc-guesses .pts { text-align: right; color: var(--gold); font-weight: 700; }
 .cc-guesses li.me .who { color: var(--gold); font-weight: 700; }
 .tq-review .cc-stage { margin-top: 0.6rem; }
+
+/* Mini Crossword */
+.xw { display: flex; flex-direction: column; gap: 10px; }
+.xw-clue {
+  display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 6px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+  min-height: 56px; padding: 4px; font-size: 1.02rem;
+}
+.xw-clue b { color: var(--gold); margin-right: 4px; }
+.xw-step { background: none; border: 0; font-size: 1.6rem; color: var(--muted); min-height: 44px; }
+.xw-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+  /* Leave room for the clue bar and keyboard on short phones. */
+  width: min(100%, 340px, max(220px, 100dvh - 540px)); margin: 0 auto; aspect-ratio: 1;
+  grid-template-rows: repeat(5, 1fr); flex-shrink: 0;
+  background: var(--line); padding: 3px; border-radius: 8px;
+}
+.xw-cell {
+  position: relative; border: 0; border-radius: 3px; padding: 0;
+  background: #f7ead6; color: #1a1206;
+  font-size: clamp(1.4rem, 8vw, 2rem); font-weight: 800; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation;
+}
+.xw-cell small { position: absolute; top: 2px; left: 4px; font-size: 0.7rem; font-weight: 700; color: #5a4632; }
+.xw-cell.black { background: #0d0a07; }
+.xw-cell.word { background: #f8d79a; }
+.xw-cell.sel { background: var(--gold); box-shadow: inset 0 0 0 3px var(--orange); }
+.xw-cell.right { background: #f7ead6; }
+.xw-cell.wrong { background: #ffd2c9; color: #b3261e; }
+.xw .dw-key { min-height: 44px; }
+.xw .xw-clue { flex-shrink: 0; }
+.xw .dw-keys { padding-top: 6px; position: static; box-shadow: none; }
+.xw-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.92rem; }
+.xw-lists h4 { margin: 0 0 4px; color: var(--gold); }
+.xw-lists ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.xw-lists button.link { text-align: left; color: var(--text); padding: 2px 0; text-decoration: none; }
+.xw-lists b { color: var(--muted); margin-right: 4px; }
+.xw-lists li.on button { color: var(--gold); }
+.xw-lists em { color: var(--gold); font-style: normal; font-weight: 700; }
+@media (max-width: 360px) { .xw-lists { grid-template-columns: 1fr; } }
+.pc.best .mp-face { outline: 3px dashed var(--orange); outline-offset: 2px; overflow: visible; }
+a.primary.as-button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.daily-page .lg-lobby a.primary { margin-top: 0.4rem; }
+.plain-list { margin: 0; padding-left: 1.1rem; }
+.dash-answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.dash-answers li { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+.dash-answers .cat { color: var(--muted); font-size: 0.9rem; }
+.dash-answers .ans.no { text-decoration: line-through; color: var(--muted); }
+.dash-family { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.badge.done { background: #1f3a1d; color: #d8f7d4; border-color: #3f7a3a; }
+.more-games {
+  display: block; width: 100%; margin: 0.4rem 0 0.8rem; min-height: 48px;
+  background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius);
+  color: var(--gold); font-weight: 700;
+}
+.with-icon > .clip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg { grid-template-columns: minmax(0, 1fr); }
+@media (max-height: 720px) {
+  .lg:has(.xw-grid) { gap: 0.5rem; padding-top: 0.3rem; }
+  .lg:has(.xw-grid) .lg-timer { font-size: 1.3rem; }
+  .lg:has(.xw-grid) .tq-bar { display: none; }
+  .xw { gap: 6px; }
+  .xw-clue { min-height: 44px; }
+  .xw-grid { width: min(100%, 340px, max(190px, 100dvh - 470px)); }
+  .xw .dw-key { min-height: 40px; }
+}

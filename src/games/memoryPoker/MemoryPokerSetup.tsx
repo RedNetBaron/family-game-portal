@@ -4,6 +4,7 @@ import type { Mode } from '../common/api';
 import { ModeButtons, RecentGames } from '../common/Phases';
 import { createMemoryPokerGame, type MemoryPokerGame } from './api';
 import { LOOK_PRESETS, NO_LIMIT, PICK_PRESETS } from './logic';
+import { DailyLink } from '../../components/DailyLink';
 
 export function MemoryPokerSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -30,6 +31,8 @@ export function MemoryPokerSetup({ member }: { member: Member }) {
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/memory-poker.png" alt="" width="40" height="40" />Memory Poker</h2>
       </header>
+
+      <DailyLink game="dailyPoker" />
       <article className="card game">
         <h3>New game</h3>
         <p>

@@ -7,6 +7,7 @@ import { MAX_PER_QUESTION, MIN_PER_QUESTION, PER_QUESTION_PRESETS, QUESTION_COUN
 import { BANK, CATEGORIES, type Category } from './questions';
 import { formatDuration } from '../letterGrid/logic';
 import { HowToLink } from '../../components/HowToPlay';
+import { DailyLink } from '../../components/DailyLink';
 
 export function TriviaSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -48,6 +49,8 @@ export function TriviaSetup({ member }: { member: Member }) {
         <h2 className="with-icon"><img src="/icons/trivia.png" alt="" width="40" height="40" />Family Trivia</h2>
         <HowToLink game="trivia" />
       </header>
+
+      <DailyLink game="dailyTrivia" />
       <article className="card game">
         <h3>New game</h3>
         <p>Multiple-choice questions with a family scoreboard. Right answers score 100, plus a bonus for being quick.</p>
