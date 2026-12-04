@@ -13,6 +13,7 @@ import { Games } from './pages/Games';
 import { Scores } from './pages/Scores';
 import { LogoSheet } from './pages/LogoSheet';
 import { PlayCounts } from './pages/PlayCounts';
+import { PasswordHelp } from './pages/PasswordHelp';
 import { DailyWord } from './games/dailyWord/DailyWord';
 import { DailyTarget } from './games/numberTarget/DailyTarget';
 import { WordGuessSetup } from './games/wordGuess/WordGuessSetup';
@@ -101,6 +102,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <LetterGridSetup member={member} />
         ) : hash === '#/play-counts' ? (
           <PlayCounts member={member} />
+        ) : hash === '#/password-help' ? (
+          <PasswordHelp member={member} />
         ) : tab === 'chat' ? (
           <Chat member={member} />
         ) : (

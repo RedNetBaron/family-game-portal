@@ -72,6 +72,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Which kinds of push each person wants (Settings > Notifications). Read by the server.
+    match /notifyPrefs/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if isMember()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['games', 'reminders', 'results', 'chat'])
+        && (!('games' in request.resource.data) || request.resource.data.games is bool)
+        && (!('reminders' in request.resource.data) || request.resource.data.reminders is bool)
+        && (!('results' in request.resource.data) || request.resource.data.results is bool)
+        && (!('chat' in request.resource.data) || request.resource.data.chat is bool);
+      allow delete: if false;
+    }
+    // resetRequests and resetCodes (password help) are server-only: no rule, so no app access.
+
     // Admins (e.g. GameMaster) are listed in meta/admins, set from the server only.
     function isAdmin() {
       let admins = /databases/$(database)/documents/meta/admins;

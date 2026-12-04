@@ -1033,3 +1033,15 @@ button.pc { cursor: pointer; }
 .mp-target b { color: var(--gold); }
 .mp-solo { text-align: center; }
 .mp-solo .mp-verdict { font-size: 1.15rem; font-weight: 700; margin: 0 0 0.4rem; }
+
+/* Password help */
+.forgot .ok { color: var(--gold); font-weight: 600; margin: 0.5rem 0; }
+.forgot .pill { align-self: flex-start; }
+.password-help h3 { margin: 1.25rem 0 0.5rem; }
+.reset-code { text-align: center; margin: 1rem 0; }
+.reset-code p { margin: 0.25rem 0; }
+.big-code { font-size: 2.4rem; font-weight: 800; letter-spacing: 0.15em; color: var(--gold); font-variant-numeric: tabular-nums; }
+.help-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.help-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.help-pick { display: flex; gap: 0.5rem; align-items: center; }
+.help-pick select { flex: 1; min-height: 44px; }
