@@ -57,3 +57,32 @@ test('reply message pings the replied-to author once', () => {
   assert.equal(replyMessage({ ...base, mentions: ['a1'] }), null);
   assert.equal(replyMessage({ ...base, mentions: ['everyone'] }), null);
 });
+
+import { byPrefs, dueForResults, resultsMessage, wants } from './notify.js';
+
+test('prefs: missing means on, false means off', () => {
+  assert.equal(wants(undefined, 'games'), true);
+  assert.equal(wants({ games: false }, 'games'), false);
+  assert.equal(wants({ games: false }, 'chat'), true);
+  const tokens = [{ token: 'a1', uid: 'a' }, { token: 'b1', uid: 'b' }, { token: 'c1', uid: 'c' }];
+  assert.deepEqual(byPrefs(tokens, { a: { reminders: false }, b: { reminders: true } }, 'reminders').map((t) => t.token), ['b1', 'c1']);
+});
+
+test('results message goes to players of turns games with 2+ players', () => {
+  const m = resultsMessage('g9', { type: 'wordLadder', mode: 'turns', createdByName: 'Dee', players: { a: 'A', b: 'B' } });
+  assert.equal(m.title, 'Results are in: Word Ladder');
+  assert.deepEqual(m.uids, ['a', 'b']);
+  assert.equal(m.link, '/#/game/g9');
+  assert.equal(resultsMessage('g', { mode: 'turns', players: { a: 'A' } }), null);
+  assert.equal(resultsMessage('g', { mode: 'live', players: { a: 'A', b: 'B' } }), null);
+});
+
+test('results due once, only for recently closed turns games', () => {
+  const now = 10_000_000;
+  const g = { mode: 'turns', endsAtMs: now - 1000 };
+  assert.equal(dueForResults(g, now, 3600_000), true);
+  assert.equal(dueForResults({ ...g, resultsSent: true }, now, 3600_000), false);
+  assert.equal(dueForResults({ ...g, endsAtMs: now + 1000 }, now, 3600_000), false);
+  assert.equal(dueForResults({ ...g, endsAtMs: now - 7200_000 }, now, 3600_000), false);
+  assert.equal(dueForResults({ ...g, mode: 'solo' }, now, 3600_000), false);
+});

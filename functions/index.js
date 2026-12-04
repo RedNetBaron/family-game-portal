@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
 import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings, familyStandings } from './shared/scoring.js';
-import { DEAD_TOKEN_CODES, dueForReminder, mentionMessage, newGameMessage, replyMessage, recipients, reminderMessage, REMIND_HOURS_BEFORE } from './notify.js';
+import { byPrefs, DEAD_TOKEN_CODES, dueForReminder, dueForResults, mentionMessage, newGameMessage, replyMessage, recipients, reminderMessage, resultsMessage, REMIND_HOURS_BEFORE } from './notify.js';
 import { DAILY_GRACE_SECONDS as CUBES_GRACE, DAILY_LEVEL as CUBES_LEVEL, DAILY_SECONDS as CUBES_SECONDS, countCubes, dailyCubesPoints, makePile } from './shared/cubes.js';
 import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 
@@ -24,9 +24,18 @@ const ANSWERS = require('./shared/dailyword-answers.json');
 let ladderLists = null;
 const LADDER = () => (ladderLists ??= wordLists(require('./shared/ladder-words.json')));
 
-async function allTokens() {
-  const snap = await db.collection('pushTokens').get();
-  return snap.docs.map((d) => ({ token: d.id, uid: d.get('uid') }));
+/**
+ * Every phone's push token. With a kind ('games', 'reminders', 'results', 'chat'),
+ * leaves out people who switched that kind off in Settings.
+ */
+async function allTokens(kind) {
+  const [snap, prefs] = await Promise.all([
+    db.collection('pushTokens').get(),
+    kind ? db.collection('notifyPrefs').get() : null,
+  ]);
+  const tokens = snap.docs.map((d) => ({ token: d.id, uid: d.get('uid') }));
+  if (!kind) return tokens;
+  return byPrefs(tokens, Object.fromEntries(prefs.docs.map((d) => [d.id, d.data()])), kind);
 }
 
 /** Sends a data-only push (the site's service worker shows it) and deletes dead tokens. */
@@ -52,7 +61,7 @@ export const notifyNewGame = onDocumentCreated('games/{gameId}', async (event) =
   const msg = newGameMessage(event.params.gameId, game);
   if (!msg) return;
   const exclude = new Set([game.createdBy, ...Object.keys(game.players || {})]);
-  const sent = await send(recipients(await allTokens(), exclude), msg);
+  const sent = await send(recipients(await allTokens('games'), exclude), msg);
   console.log(`new ${game.type} ${game.mode} game ${event.params.gameId}: ${sent} sent`);
 });
 
@@ -63,15 +72,34 @@ export const remindTurns = onSchedule({ schedule: 'every 60 minutes', timeZone: 
   const from = Timestamp.fromMillis(now + REMIND_HOURS_BEFORE * 3600_000);
   const to = Timestamp.fromMillis(now + REMIND_HOURS_BEFORE * 3600_000 + windowMs);
   const snap = await db.collection('games').where('endsAt', '>=', from).where('endsAt', '<', to).get();
-  if (snap.empty) return;
-  const tokens = await allTokens();
+  if (!snap.empty) {
+    const tokens = await allTokens('reminders');
+    for (const d of snap.docs) {
+      const game = d.data();
+      if (!dueForReminder({ ...game, endsAtMs: game.endsAt?.toMillis() }, now, windowMs)) continue;
+      const sent = await send(recipients(tokens, game.players || {}), reminderMessage(d.id, game, REMIND_HOURS_BEFORE));
+      console.log(`reminder for ${d.id}: ${sent} sent`);
+    }
+  }
+  await notifyResults(now);
+});
+
+/** Take-turns games that closed lately: tell everyone who played that the results are in (once). */
+async function notifyResults(now) {
+  const lookbackMs = 3 * 3600_000;
+  const snap = await db.collection('games').where('endsAt', '>', Timestamp.fromMillis(now - lookbackMs)).where('endsAt', '<=', Timestamp.fromMillis(now)).get();
+  let tokens = null;
   for (const d of snap.docs) {
     const game = d.data();
-    if (!dueForReminder({ ...game, endsAtMs: game.endsAt?.toMillis() }, now, windowMs)) continue;
-    const sent = await send(recipients(tokens, game.players || {}), reminderMessage(d.id, game, REMIND_HOURS_BEFORE));
-    console.log(`reminder for ${d.id}: ${sent} sent`);
+    if (!dueForResults({ ...game, endsAtMs: game.endsAt?.toMillis(), resultsSent: !!game.resultsSentAt }, now, lookbackMs)) continue;
+    const msg = resultsMessage(d.id, game);
+    await d.ref.update({ resultsSentAt: FieldValue.serverTimestamp() });
+    if (!msg) continue;
+    tokens ??= await allTokens('results');
+    const sent = await send(tokens.filter((t) => msg.uids.includes(t.uid)).map((t) => t.token), msg);
+    console.log(`results for ${d.id}: ${sent} sent`);
   }
-});
+}
 
 // Play counts (see usage.js). Kept in one block (import included) so other changes to this file merge cleanly.
 import { backfill, dailyPlayEvent, gamePlayEvent, isAdmin, recordPlay, usageRows } from './usage.js';
@@ -297,7 +325,7 @@ export const notifyMention = onDocumentCreated('messages/{id}', async (event) =>
   const push = mentionMessage(msg);
   const reply = replyMessage(msg);
   if (!push && !reply) return;
-  const all = await allTokens();
+  const all = await allTokens('chat');
   if (push) {
     const tokens = all.filter((t) => t.uid !== msg.uid && (push.everyone || push.uids.includes(t.uid)));
     const sent = await send(tokens.map((t) => t.token), push);
@@ -456,3 +484,95 @@ export const dailyPuzzle = onCall(async (req) => {
 function onToday(game, day) {
   if (!isDailyOn(game, day)) throw new HttpsError('failed-precondition', `Not today. It's back ${nextDailyDay(game, day)}.`);
 }
+
+// Password reset (see reset.js). Kept in one block (imports included) so other changes to this file merge cleanly.
+import { getAuth } from 'firebase-admin/auth';
+import { checkCode, CODE_HOURS, hashCode, loginEmail, makeCode, MAX_TRIES, REQUEST_EVERY_MINUTES, requestMessage } from './reset.js';
+
+/** The member a sign-in name belongs to, or null. */
+async function memberByName(name) {
+  const user = await getAuth().getUserByEmail(loginEmail(name)).catch(() => null);
+  if (!user) return null;
+  const member = await db.collection('members').doc(user.uid).get();
+  return member.exists ? { uid: user.uid, name: member.get('name') } : null;
+}
+
+async function adminUids() {
+  const admins = await db.collection('meta').doc('admins').get();
+  if (admins.exists) return admins.get('uids') || [];
+  const snap = await db.collection('members').where('name', '==', 'GameMaster').get();
+  return snap.docs.map((d) => d.id);
+}
+
+/**
+ * Sign-in page, no account needed.
+ * { action: 'request', name }: tells the admin this person needs a reset code.
+ * { action: 'reset', name, code, password }: sets a new password with the admin's code.
+ */
+export const passwordReset = onCall(async (req) => {
+  const action = req.data?.action;
+  const member = await memberByName(req.data?.name);
+  const now = Date.now();
+  if (action === 'request') {
+    // Same answer whether or not the name exists.
+    if (!member) return { ok: true };
+    const ref = db.collection('resetRequests').doc(member.uid);
+    const last = await ref.get();
+    if (last.exists && now - (last.get('requestedAt')?.toMillis() ?? 0) < REQUEST_EVERY_MINUTES * 60_000) return { ok: true };
+    await ref.set({ name: member.name, requestedAt: FieldValue.serverTimestamp() });
+    const admins = new Set(await adminUids());
+    const tokens = (await allTokens()).filter((t) => admins.has(t.uid)).map((t) => t.token);
+    const sent = await send(tokens, requestMessage(member.name));
+    console.log(`password help request from ${member.uid}: ${sent} sent`);
+    return { ok: true };
+  }
+  if (action === 'reset') {
+    const password = String(req.data?.password || '');
+    if (password.length < 6) throw new HttpsError('invalid-argument', 'Please use a password of at least 6 characters.');
+    if (!member) throw new HttpsError('not-found', "That code doesn't match. Check the name and code.");
+    const ref = db.collection('resetCodes').doc(member.uid);
+    const snap = await ref.get();
+    const record = snap.exists ? { ...snap.data(), expiresAtMs: snap.get('expiresAt').toMillis() } : null;
+    const result = checkCode(record, member.uid, req.data?.code, now);
+    if (result === 'wrong') {
+      await ref.update({ tries: FieldValue.increment(1) });
+      const left = MAX_TRIES - (record.tries || 0) - 1;
+      throw new HttpsError('permission-denied', left > 0 ? "That code doesn't match. Check the name and code." : 'Too many wrong tries. Ask for a new code.');
+    }
+    if (result === 'none' || result === 'expired') throw new HttpsError('failed-precondition', result === 'none' ? "That code doesn't match. Check the name and code." : 'That code has expired. Ask for a new one.');
+    if (result === 'locked') throw new HttpsError('permission-denied', 'Too many wrong tries. Ask for a new code.');
+    await getAuth().updateUser(member.uid, { password });
+    await Promise.all([ref.delete(), db.collection('resetRequests').doc(member.uid).delete()]);
+    console.log(`password reset for ${member.uid}`);
+    return { ok: true };
+  }
+  throw new HttpsError('invalid-argument', 'Unknown action.');
+});
+
+/**
+ * Admin only. { action: 'list' }: open requests and all members.
+ * { action: 'code', uid }: a fresh one-time code for that member (replaces any older one).
+ */
+export const passwordHelp = onCall(async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  if (!(await isAdmin(db, uid))) throw new HttpsError('permission-denied', 'Admins only.');
+  if (req.data?.action === 'list') {
+    const [requests, members] = await Promise.all([db.collection('resetRequests').get(), db.collection('members').get()]);
+    return {
+      requests: requests.docs.map((d) => ({ uid: d.id, name: d.get('name'), at: d.get('requestedAt')?.toMillis() ?? null })),
+      members: members.docs.map((d) => ({ uid: d.id, name: d.get('name') })).sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }
+  if (req.data?.action === 'code') {
+    const target = String(req.data?.uid || '');
+    const member = target && (await db.collection('members').doc(target).get());
+    if (!member?.exists) throw new HttpsError('not-found', 'No such member.');
+    const code = makeCode();
+    const expiresAt = Timestamp.fromMillis(Date.now() + CODE_HOURS * 3600_000);
+    await db.collection('resetCodes').doc(target).set({ hash: hashCode(target, code), expiresAt, tries: 0, by: uid, createdAt: FieldValue.serverTimestamp() });
+    console.log(`reset code made for ${target} by ${uid}`);
+    return { code, name: member.get('name'), expiresAt: expiresAt.toMillis() };
+  }
+  throw new HttpsError('invalid-argument', 'Unknown action.');
+});

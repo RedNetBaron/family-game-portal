@@ -1,4 +1,4 @@
-import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging';
 import { app, db } from './firebase';
 
@@ -82,4 +82,27 @@ export async function refreshToken(uid: string) {
   } catch {
     /* ignore */
   }
+}
+
+/** Kinds of push a person can switch off. Stored in notifyPrefs/{uid}; missing means on. */
+export type NotifyKind = 'games' | 'reminders' | 'results' | 'chat';
+export type NotifyPrefs = Record<NotifyKind, boolean>;
+export const NOTIFY_KINDS: { id: NotifyKind; label: string }[] = [
+  { id: 'games', label: 'New games and "your turn"' },
+  { id: 'reminders', label: 'Reminder 3 hours before a game closes' },
+  { id: 'results', label: 'Results are in' },
+  { id: 'chat', label: 'Chat @mentions and replies' },
+];
+const ALL_ON: NotifyPrefs = { games: true, reminders: true, results: true, chat: true };
+
+export function watchNotifyPrefs(uid: string, cb: (p: NotifyPrefs) => void) {
+  return onSnapshot(
+    doc(db, 'notifyPrefs', uid),
+    (s) => cb({ ...ALL_ON, ...(s.data() as Partial<NotifyPrefs> | undefined) }),
+    () => cb(ALL_ON),
+  );
+}
+
+export function setNotifyPref(uid: string, kind: NotifyKind, on: boolean) {
+  return setDoc(doc(db, 'notifyPrefs', uid), { [kind]: on }, { merge: true });
 }
