@@ -22,22 +22,23 @@ export const ANYTIME_GAMES = [
   'wordLadder',
   'trivia',
   'mathSprint',
+  'numberTarget',
   'memoryPoker',
   'cubeCount',
 ];
 
 /**
- * The 6 games on the Games tab each weekday: the ones that aren't today's Dailies
- * (on Daily Target days, which have no matching game, one more steps aside).
+ * The 6 games on the Games tab each weekday: never a game whose Daily is on today
+ * (Daily Target goes with Number Target). Letter Grid has no Daily, so it shows every day.
  */
 export const GAMES_WEEK = [
-  ['letterGrid', 'categoryDash', 'trivia', 'mathSprint', 'memoryPoker', 'cubeCount'],
+  ['letterGrid', 'categoryDash', 'trivia', 'numberTarget', 'memoryPoker', 'cubeCount'],
   ['wordGuess', 'miniCrossword', 'letterGrid', 'wordLadder', 'mathSprint', 'cubeCount'],
-  ['letterGrid', 'categoryDash', 'wordLadder', 'trivia', 'memoryPoker', 'cubeCount'],
+  ['letterGrid', 'categoryDash', 'wordLadder', 'trivia', 'numberTarget', 'memoryPoker'],
   ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'trivia', 'cubeCount'],
-  ['wordGuess', 'letterGrid', 'categoryDash', 'wordLadder', 'mathSprint', 'memoryPoker'],
-  ['miniCrossword', 'letterGrid', 'trivia', 'mathSprint', 'memoryPoker', 'cubeCount'],
-  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'wordLadder', 'trivia'],
+  ['wordGuess', 'letterGrid', 'wordLadder', 'mathSprint', 'numberTarget', 'memoryPoker'],
+  ['miniCrossword', 'letterGrid', 'mathSprint', 'numberTarget', 'memoryPoker', 'cubeCount'],
+  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'trivia', 'numberTarget'],
 ];
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

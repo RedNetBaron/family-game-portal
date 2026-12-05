@@ -163,6 +163,16 @@ export const HOW_TO: Record<string, HowTo> = {
       'One point per right answer. Everyone gets the same problems in the same order.',
     ],
   },
+  'number-target': {
+    name: 'Number Target',
+    icon: '/icons/number-target.png',
+    steps: [
+      'Everyone gets the same six numbers and a target. Use + − × ÷ to reach the target, or get as close as you can.',
+      'Tap a number, then a sign, then another number. The answer becomes a new number you can use again.',
+      'Each round has its own clock. Your closest answer counts when time runs out.',
+      'Exact = 10 points plus up to 5 for speed. Within 5 = 7, within 10 = 5, within 25 = 2.',
+    ],
+  },
   'cube-count': {
     name: 'Cube Count',
     icon: '/icons/cube-count.png',
@@ -190,6 +200,7 @@ const TYPE_KEYS: Record<string, string> = {
   categoryDash: 'category-dash',
   trivia: 'trivia',
   mathSprint: 'math-sprint',
+  numberTarget: 'number-target',
   wordLadder: 'word-ladder',
   wordGuess: 'word-guess',
   memoryPoker: 'memory-poker',

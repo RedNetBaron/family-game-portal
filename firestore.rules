@@ -185,6 +185,16 @@ service cloud.firestore {
         && d.questions.size() <= 20;
     }
 
+    function validNumberTarget(d) {
+      return d.type == 'numberTarget'
+        && d.perRound is int
+        && d.perRound >= 20
+        && d.perRound <= 180
+        && d.puzzles is list
+        && d.puzzles.size() >= 1
+        && d.puzzles.size() <= 10;
+    }
+
     function validMathSprint(d) {
       return d.type == 'mathSprint'
         && d.level in ['easy', 'medium', 'hard']
@@ -260,6 +270,7 @@ service cloud.firestore {
           || validCategoryDash(request.resource.data)
           || validTrivia(request.resource.data)
           || validMathSprint(request.resource.data)
+          || validNumberTarget(request.resource.data)
           || validWordLadder(request.resource.data)
           || validWordGuess(request.resource.data)
           || validMemoryPoker(request.resource.data)

@@ -47,7 +47,7 @@ const BOARDS = [
 ];
 
 /** Games no longer on the Games tab: their board shows only in months that have their scores. */
-const RETIRED = ['numberTarget'];
+const RETIRED: string[] = [];
 
 function useMonthData(month: string) {
   const [results, setResults] = useState<GameResult[] | null>(null);
