@@ -203,7 +203,7 @@ function Results({ game, member }: { game: Game; member: Member }) {
 
   return (
     <div className="lg-results">
-      <RecordResult game={game} over={final} rows={ranked.map((r) => ({ uid: r.uid, name: r.name, score: r.hand.score }))} />
+      <RecordResult game={game} over={final} rows={ranked.map((r) => ({ uid: r.uid, name: r.name, score: r.hand.score, detail: r.hand.name }))} />
       {!final && (
         <div className="card">
           <h3>Waiting for others</h3>
