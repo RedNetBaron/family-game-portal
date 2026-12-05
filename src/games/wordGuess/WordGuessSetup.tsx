@@ -7,6 +7,7 @@ import { formatDuration } from '../letterGrid/logic';
 import { createWordGuessGame, type WordGuessGame } from './api';
 import { perRoundLabel, roundSeconds } from './logic';
 import { HowToLink } from '../../components/HowToPlay';
+import { DailyLink } from '../../components/DailyLink';
 
 export function WordGuessSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -40,13 +41,7 @@ export function WordGuessSetup({ member }: { member: Member }) {
         <HowToLink game="word-guess" />
       </header>
 
-      <a className="card menu-item" href="#/games/daily-word">
-        <span>
-          <strong>⭐ Daily Word</strong>
-          <small>One word a day for the whole family. Counts toward the monthly scoreboard.</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </a>
+      <DailyLink game="dailyWord" />
 
       <article className="card game">
         <h3>New game</h3>

@@ -4,8 +4,12 @@ import {
   enableNotifications,
   isIos,
   isStandalone,
+  NOTIFY_KINDS,
   notifyState,
   refreshToken,
+  setNotifyPref,
+  watchNotifyPrefs,
+  type NotifyPrefs,
   type NotifyState,
 } from '../lib/notify';
 import { useMenuView } from '../lib/useMenuView';
@@ -84,6 +88,15 @@ function SettingsSheet({ member, onClose }: { member: Member; onClose: () => voi
             </a>
           </section>
         )}
+        {admin && (
+          <section className="set-row">
+            <h4>🔑 Password help</h4>
+            <p className="hint">Admin only. Make a reset code for someone who forgot their password.</p>
+            <a className="pill" href="#/password-help" onClick={onClose}>
+              Open password help
+            </a>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -128,9 +141,10 @@ function NotifySetting({ uid }: { uid: string }) {
         <p className="hint">Notifications are blocked. Turn them on in your phone's settings for Family Games.</p>
       ) : state === 'on' ? (
         <>
-          <p className="hint">On for this phone. You'll get a ping when a game starts or it's your turn.</p>
+          <p className="hint">On for this phone. Pick what you get pinged about:</p>
+          <NotifyKinds uid={uid} />
           <button className="pill" disabled={busy} onClick={() => run(disableNotifications)}>
-            Turn off
+            Turn off on this phone
           </button>
         </>
       ) : (
@@ -143,6 +157,34 @@ function NotifySetting({ uid }: { uid: string }) {
       )}
       {error && <p className="error">{error}</p>}
     </section>
+  );
+}
+
+function NotifyKinds({ uid }: { uid: string }) {
+  const [prefs, setPrefsState] = useState<NotifyPrefs | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => watchNotifyPrefs(uid, setPrefsState), [uid]);
+  if (!prefs) return null;
+  return (
+    <>
+      {NOTIFY_KINDS.map((k) => (
+        <label key={k.id} className="switch-row">
+          <span>{k.label}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={prefs[k.id]}
+            onChange={(e) => {
+              const on = e.target.checked;
+              setError('');
+              setPrefsState({ ...prefs, [k.id]: on });
+              setNotifyPref(uid, k.id, on).catch(() => setError("Couldn't save that. Try again in a moment."));
+            }}
+          />
+        </label>
+      ))}
+      {error && <p className="error">{error}</p>}
+    </>
   );
 }
 

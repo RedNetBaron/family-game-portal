@@ -7,6 +7,7 @@ import { formatDuration } from '../letterGrid/logic';
 import { createWordLadderGame, type WordLadderGame } from './api';
 import { lengthLabel, roundSeconds } from './logic';
 import { HowToLink } from '../../components/HowToPlay';
+import { DailyLink } from '../../components/DailyLink';
 
 export function WordLadderSetup({ member }: { member: Member }) {
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -41,13 +42,7 @@ export function WordLadderSetup({ member }: { member: Member }) {
         <HowToLink game="word-ladder" />
       </header>
 
-      <a className="card menu-item" href="#/games/daily-ladder">
-        <span>
-          <strong>🪜 Daily Ladder</strong>
-          <small>One ladder a day for the whole family, 3 minutes. Counts toward the monthly scoreboard.</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </a>
+      <DailyLink game="dailyLadder" />
 
       <article className="card game">
         <h3>New game</h3>

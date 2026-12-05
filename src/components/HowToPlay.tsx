@@ -7,6 +7,62 @@ type HowTo = { name: string; icon: string; steps: string[] };
 
 /** Short how-to-play cards, keyed by the game's page address (#/games/<key>). */
 export const HOW_TO: Record<string, HowTo> = {
+  'mini-crossword': {
+    name: 'Mini Crossword',
+    icon: '/icons/mini-crossword.png',
+    steps: [
+      'A little 5-by-5 crossword. Everyone in the game gets the same puzzle.',
+      'Tap a square and type. Tap the same square again to switch between across and down. The clue for the word you are on shows above the grid.',
+      'Use ‹ and › to jump between clues, or tap a clue in the list.',
+      'Solve it for 10 points plus up to 5 for speed. Out of time? 1 point for each word you got right, up to 5.',
+    ],
+  },
+  'daily-crossword': {
+    name: 'Daily Crossword',
+    icon: '/icons/daily-crossword.png',
+    steps: [
+      'One mini crossword a day for the whole family. You have 6 minutes once you start.',
+      'Tap a square and type. Tap it again to switch between across and down.',
+      'It checks itself when every square is filled. If something is off, keep fixing.',
+      'Solved in 1 minute = 5 points, 2 minutes = 4, 4 minutes = 3, later = 2, and 1 point for playing.',
+    ],
+  },
+  'daily-trivia': {
+    name: 'Daily Trivia',
+    icon: '/icons/daily-trivia.png',
+    steps: [
+      'Five trivia questions a day, the same for everyone in the family.',
+      'You have 20 seconds for each question. You see right away if you got it.',
+      '1 point for each right answer, 5 for a perfect quiz, and at least 1 for playing.',
+    ],
+  },
+  'daily-sprint': {
+    name: 'Daily Sprint',
+    icon: '/icons/daily-sprint.png',
+    steps: [
+      'One minute of math problems, the same for everyone in the family.',
+      'Type the answer. It moves on by itself when you get it right. Skip costs nothing.',
+      '20 or more right = 5 points, 15 = 4, 10 = 3, 5 = 2, and 1 point for playing.',
+    ],
+  },
+  'daily-poker': {
+    name: 'Daily Poker',
+    icon: '/icons/daily-poker.png',
+    steps: [
+      'Everyone in the family gets the same 16 cards. Memorize them for 30 seconds.',
+      'The cards flip face down and 3 community cards show up. Pick 2 cards in 30 seconds to make the best 5-card poker hand.',
+      'The best hand possible = 5 points, the same kind of hand = 4, one kind lower = 3, a pair or better = 2, and 1 for playing.',
+    ],
+  },
+  'daily-dash': {
+    name: 'Daily Dash',
+    icon: '/icons/daily-dash.png',
+    steps: [
+      'One letter and 5 categories, the same for everyone in the family.',
+      'You have 2 minutes to write an answer for each category that starts with the letter.',
+      '1 point for each answer that starts with the letter. Everyone sees everyone\u2019s answers afterward.',
+    ],
+  },
   'daily-word': {
     name: 'Daily Word',
     icon: '/icons/daily-word.png',
@@ -14,7 +70,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Guess the mystery 5-letter word in 6 tries. Everyone in the family gets the same word each day.',
       'Type a real word and tap Enter. Tap any box to put a letter there.',
       'Orange means the letter is in the right spot. Gold means it is in the word, but somewhere else. Gray means it is not in the word.',
-      'Fewer guesses score more points. A new word comes at midnight Central.',
+      'Fewer guesses score more points. Daily Word is on Sundays, Tuesdays and Fridays, with a new word at midnight Central.',
     ],
   },
   'daily-target': {
@@ -35,6 +91,16 @@ export const HOW_TO: Record<string, HowTo> = {
       'Every step has to be a real word, like COLD › CORD › CARD › WARD › WARM.',
       'You have 3 minutes and one try each day.',
       'The fewest possible steps scores the most points.',
+    ],
+  },
+  'daily-cubes': {
+    name: 'Daily Cubes',
+    icon: '/icons/daily-cubes.png',
+    steps: [
+      'Count the cubes in today\u2019s pile. Everyone in the family gets the same pile.',
+      'Drag the pile to spin it and tilt it. Towers are always solid, so a cube you can\u2019t see sits under one you can.',
+      'You have 60 seconds and one guess.',
+      'Exact scores 5 points, off by 1 = 4, off by 2 = 3, within 5 = 2, and 1 point for playing.',
     ],
   },
   'word-guess': {
@@ -97,6 +163,16 @@ export const HOW_TO: Record<string, HowTo> = {
       'One point per right answer. Everyone gets the same problems in the same order.',
     ],
   },
+  'cube-count': {
+    name: 'Cube Count',
+    icon: '/icons/cube-count.png',
+    steps: [
+      'A pile of cubes sits on a turntable. Drag it to spin it around and tilt it up or down.',
+      'Towers are always solid, with no gaps underneath, so every cube you can\u2019t see is under one you can. Add up each tower\u2019s height.',
+      'Type how many cubes you count and tap Guess. One guess per pile.',
+      'Exact = 10 points plus up to 5 for speed. Off by 1 = 6, off by 2 = 3. Afterward the buried cubes light up in blue.',
+    ],
+  },
   'memory-poker': {
     name: 'Memory Poker',
     icon: '/icons/memory-poker.png',
@@ -117,6 +193,8 @@ const TYPE_KEYS: Record<string, string> = {
   wordLadder: 'word-ladder',
   wordGuess: 'word-guess',
   memoryPoker: 'memory-poker',
+  cubeCount: 'cube-count',
+  miniCrossword: 'mini-crossword',
 };
 
 const OPEN_EVENT = 'openhowto';

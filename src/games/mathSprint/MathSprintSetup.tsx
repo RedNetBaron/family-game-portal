@@ -5,6 +5,7 @@ import { ModeButtons, RecentGames } from '../common/Phases';
 import { createMathSprintGame, type MathSprintGame } from './api';
 import { LEVELS, MAX_SECONDS, MIN_SECONDS, TIMER_PRESETS, type Level } from './logic';
 import { HowToLink } from '../../components/HowToPlay';
+import { DailyLink } from '../../components/DailyLink';
 
 export const timeLabel = (s: number) => (s < 60 || s % 60 ? `${s} sec` : `${s / 60} min`);
 
@@ -39,6 +40,8 @@ export function MathSprintSetup({ member }: { member: Member }) {
         <h2 className="with-icon"><img src="/icons/math-sprint.png" alt="" width="40" height="40" />Math Sprint</h2>
         <HowToLink game="math-sprint" />
       </header>
+
+      <DailyLink game="dailySprint" />
       <article className="card game">
         <h3>New game</h3>
         <p>Solve as many problems as you can before the clock runs out. Everyone gets the same problems in the same order. One point per right answer.</p>

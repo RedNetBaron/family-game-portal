@@ -8,9 +8,11 @@ type Props = {
   initial: string[];
   onChange: (answers: string[]) => void;
   onFinish: (answers: string[]) => void;
+  /** Replaces the scoring hint (the Daily scores differently). */
+  hint?: string;
 };
 
-export function AnswerSheet({ letter, categories, deadline, initial, onChange, onFinish }: Props) {
+export function AnswerSheet({ letter, categories, deadline, initial, onChange, onFinish, hint }: Props) {
   const [answers, setAnswers] = useState<string[]>(() => categories.map((_, i) => initial[i] ?? ''));
   const [now, setNow] = useState(Date.now());
   const answersRef = useRef(answers);
@@ -54,7 +56,7 @@ export function AnswerSheet({ letter, categories, deadline, initial, onChange, o
           </span>
         </div>
       </div>
-      <p className="hint">Every answer must start with <strong>{letter}</strong>. If every main word starts with it, each word scores a point. Answers someone else also gives score 0.</p>
+      {hint ? <p className="hint">{hint}</p> : <p className="hint">Every answer must start with <strong>{letter}</strong>. If every main word starts with it, each word scores a point. Answers someone else also gives score 0.</p>}
       <ol className="cd-list">
         {categories.map((c, i) => (
           <li key={i}>

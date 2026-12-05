@@ -1,5 +1,7 @@
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { familyDay } from '../../functions/shared/scoring.js';
+import { dailiesFor } from '../../functions/shared/schedule.js';
+import { DAILIES, useDailyDone } from './dailies';
 import { useEffect, useState } from 'react';
 import type { BaseGame } from '../games/common/api';
 import { db } from './firebase';
@@ -17,6 +19,9 @@ export const GAME_NAMES: Record<string, string> = {
   wordGuess: 'Word Guess',
   dailyLadder: 'Daily Ladder',
   memoryPoker: 'Memory Poker',
+  cubeCount: 'Cube Count',
+  miniCrossword: 'Mini Crossword',
+  ...Object.fromEntries(Object.entries(DAILIES).map(([id, d]) => [id, d.name])),
 };
 
 /** A live lobby older than this is treated as abandoned. */
@@ -55,40 +60,14 @@ export function useWaiting(uid: string): Waiting[] {
     );
   }, []);
   const day = familyDay(now);
-  const [dailyDone, setDailyDone] = useState<boolean | null>(null);
-  useEffect(() => {
-    setDailyDone(null);
-    return onSnapshot(doc(db, 'dailyScores', `${day}_${uid}`), (s) => setDailyDone(s.exists()), () => setDailyDone(null));
-  }, [day, uid]);
-  const [targetDone, setTargetDone] = useState<boolean | null>(null);
-  useEffect(() => {
-    setTargetDone(null);
-    return onSnapshot(doc(db, 'dailyScores', `dt_${day}_${uid}`), (s) => setTargetDone(s.exists()), () => setTargetDone(null));
-  }, [day, uid]);
-  const [ladderDone, setLadderDone] = useState<boolean | null>(null);
-  useEffect(() => {
-    setLadderDone(null);
-    return onSnapshot(doc(db, 'dailyScores', `wl_${day}_${uid}`), (s) => setLadderDone(s.exists()), () => setLadderDone(null));
-  }, [day, uid]);
+  // Today's Dailies (the weekly schedule) that this member hasn't finished yet.
+  const todays = dailiesFor(day);
+  const done = useDailyDone(uid, day, todays);
   const waiting = waitingFor(games, uid, now);
-  if (dailyDone === false) {
+  for (const g of todays) {
+    if (done[g] !== false) continue;
     waiting.push({
-      game: { id: `daily-${day}`, type: 'dailyWord', createdByName: 'today', mode: 'turns' } as BaseGame,
-      kind: 'daily',
-      hoursLeft: 0,
-    });
-  }
-  if (targetDone === false) {
-    waiting.push({
-      game: { id: `daily-target-${day}`, type: 'dailyTarget', createdByName: 'today', mode: 'turns' } as BaseGame,
-      kind: 'daily',
-      hoursLeft: 0,
-    });
-  }
-
-  if (ladderDone === false) {
-    waiting.push({
-      game: { id: `daily-ladder-${day}`, type: 'dailyLadder', createdByName: 'today', mode: 'turns' } as BaseGame,
+      game: { id: `${g}-${day}`, type: g, createdByName: 'today', mode: 'turns' } as BaseGame,
       kind: 'daily',
       hoursLeft: 0,
     });

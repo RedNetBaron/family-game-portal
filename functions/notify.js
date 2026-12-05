@@ -9,6 +9,8 @@ export const GAME_NAMES = {
   wordLadder: 'Word Ladder',
   wordGuess: 'Word Guess',
   memoryPoker: 'Memory Poker',
+  cubeCount: 'Cube Count',
+  miniCrossword: 'Mini Crossword',
 };
 
 /** How long before a take-turns game closes we remind people who haven't played. */
@@ -93,4 +95,42 @@ export function replyMessage(msg, announcerUid = 'family-games') {
     tag: 'chat',
     uid: to,
   };
+}
+
+/**
+ * Kinds of push a person can switch off in Settings (notifyPrefs/{uid}).
+ * games: a new game or "your turn". reminders: a turns game closes soon.
+ * results: a turns game you played has closed. chat: @mentions and replies.
+ */
+export const NOTIFY_KINDS = ['games', 'reminders', 'results', 'chat'];
+
+/** True unless the person switched this kind off. Missing prefs mean everything is on. */
+export function wants(prefs, kind) {
+  return !prefs || prefs[kind] !== false;
+}
+
+/** Keeps only the tokens whose owner wants this kind. prefsByUid: { uid: { games: bool, ... } }. */
+export function byPrefs(tokens, prefsByUid, kind) {
+  return tokens.filter((t) => wants(prefsByUid[t.uid], kind));
+}
+
+/** Push for everyone who played a take-turns game once it closes. Null when fewer than 2 played. */
+export function resultsMessage(gameId, game) {
+  if (game.mode !== 'turns') return null;
+  const players = Object.keys(game.players || {});
+  if (players.length < 2) return null;
+  const name = GAME_NAMES[game.type] ?? 'a game';
+  return {
+    title: `Results are in: ${name}`,
+    body: `${game.createdByName || 'Someone'}'s game is over. See who won.`,
+    link: `/#/game/${gameId}`,
+    tag: `${gameId}-results`,
+    uids: players,
+  };
+}
+
+/** True when a take-turns game closed within the last lookbackMs and its results push hasn't gone out. */
+export function dueForResults(game, now, lookbackMs) {
+  if (game.mode !== 'turns' || !game.endsAtMs || game.resultsSent) return false;
+  return game.endsAtMs <= now && game.endsAtMs > now - lookbackMs;
 }
