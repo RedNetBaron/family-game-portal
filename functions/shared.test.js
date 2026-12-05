@@ -120,7 +120,7 @@ test('weekly schedule: 3 Dailies and 6 games a day, Sunday as Brian set it', asy
   const { DAILY_GAMES } = await import('./shared/scoring.js');
   assert.deepEqual(S.dailiesFor('2026-12-06'), ['dailyWord', 'dailyLadder', 'dailyCrossword']); // a Sunday
   assert.equal(S.weekday('2026-12-07'), 1);
-  const matching = { dailyWord: 'wordGuess', dailyLadder: 'wordLadder', dailyCrossword: 'miniCrossword', dailyTrivia: 'trivia', dailyDash: 'categoryDash', dailySprint: 'mathSprint', dailyPoker: 'memoryPoker', dailyCubes: 'cubeCount' };
+  const matching = { dailyWord: 'wordGuess', dailyLadder: 'wordLadder', dailyCrossword: 'miniCrossword', dailyTrivia: 'trivia', dailyDash: 'categoryDash', dailySprint: 'mathSprint', dailyPoker: 'memoryPoker', dailyCubes: 'cubeCount', dailyTarget: 'numberTarget' };
   const counts = {};
   S.DAILY_WEEK.forEach((dailies, w) => {
     assert.equal(new Set(dailies).size, 3);
@@ -134,6 +134,8 @@ test('weekly schedule: 3 Dailies and 6 games a day, Sunday as Brian set it', asy
     });
   });
   assert.equal(Object.keys(counts).length, 9);
+  // Every anytime game is on the Games tab at least 3 days a week.
+  S.ANYTIME_GAMES.forEach((g) => assert.ok(S.GAMES_WEEK.filter((d) => d.includes(g)).length >= 3, g));
   Object.values(counts).forEach((n) => assert.ok(n === 2 || n === 3));
   assert.equal(S.nextDailyDay('dailyCubes', '2026-12-06'), 'Thursday');
   assert.equal(S.nextDailyDay('dailyTarget', '2026-12-06'), 'tomorrow');

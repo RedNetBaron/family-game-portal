@@ -4,6 +4,8 @@ import type { Mode } from '../common/api';
 import { ModeButtons, RecentGames } from '../common/Phases';
 import { formatDuration } from '../letterGrid/logic';
 import { createNumberTargetGame, type NumberTargetGame } from './api';
+import { HowToLink } from '../../components/HowToPlay';
+import { DailyLink } from '../../components/DailyLink';
 import { BIG_CHOICES, bigLabel, MAX_PER_ROUND, MIN_PER_ROUND, PER_ROUND_PRESETS, ROUND_COUNTS, roundSeconds } from './logic';
 
 export function NumberTargetSetup({ member }: { member: Member }) {
@@ -36,15 +38,10 @@ export function NumberTargetSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/number-target.png" alt="" width="40" height="40" />Number Target</h2>
+        <HowToLink game="number-target" />
       </header>
 
-      <a className="card menu-item" href="#/games/daily-target">
-        <span>
-          <strong>🎯 Daily Target</strong>
-          <small>One puzzle a day for the whole family, 2 minutes. Counts toward the monthly scoreboard.</small>
-        </span>
-        <span className="chev" aria-hidden="true">›</span>
-      </a>
+      <DailyLink game="dailyTarget" />
 
       <article className="card game">
         <h3>New game</h3>

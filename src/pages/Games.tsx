@@ -20,6 +20,7 @@ const GAMES: Record<string, { name: string; blurb: string; href: string; icon: s
   wordLadder: { name: 'Word Ladder', blurb: 'Change one letter at a time to climb from one word to another.', href: '#/games/word-ladder', icon: '/icons/word-ladder.png' },
   trivia: { name: 'Family Trivia', blurb: 'Multiple-choice questions with a family scoreboard.', href: '#/games/trivia', icon: '/icons/trivia.png' },
   mathSprint: { name: 'Math Sprint', blurb: 'Solve as many quick math problems as you can before time runs out.', href: '#/games/math-sprint', icon: '/icons/math-sprint.png' },
+  numberTarget: { name: 'Number Target', blurb: 'Six numbers, one target. Use + − × ÷ to get as close as you can.', href: '#/games/number-target', icon: '/icons/number-target.png' },
   memoryPoker: { name: 'Memory Poker', blurb: 'Memorize 16 cards, then pick 2 face down to make the best poker hand.', href: '#/games/memory-poker', icon: '/icons/memory-poker.png' },
   cubeCount: { name: 'Cube Count', blurb: 'Spin a pile of cubes and guess how many are in it, buried ones too.', href: '#/games/cube-count', icon: '/icons/cube-count.png' },
 };

@@ -17,6 +17,7 @@ import { PasswordHelp } from './pages/PasswordHelp';
 import { DailyWord } from './games/dailyWord/DailyWord';
 import { DailyTarget } from './games/numberTarget/DailyTarget';
 import { WordGuessSetup } from './games/wordGuess/WordGuessSetup';
+import { NumberTargetSetup } from './games/numberTarget/NumberTargetSetup';
 import { MathSprintSetup } from './games/mathSprint/MathSprintSetup';
 import { WordLadderSetup } from './games/wordLadder/WordLadderSetup';
 import { DailyLadder } from './games/wordLadder/DailyLadder';
@@ -110,6 +111,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <TriviaSetup member={member} />
         ) : hash === '#/games/word-guess' ? (
           <WordGuessSetup member={member} />
+        ) : hash === '#/games/number-target' ? (
+          <NumberTargetSetup member={member} />
         ) : hash === '#/games/math-sprint' ? (
           <MathSprintSetup member={member} />
         ) : hash === '#/games/word-ladder' ? (
