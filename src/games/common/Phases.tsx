@@ -355,7 +355,7 @@ export function useRecordResult(game: BaseGame, over: boolean, rows: { uid: stri
 }
 
 /** Component form of useRecordResult, so it can sit in JSX after early returns. */
-export function RecordResult({ game, over, rows }: { game: BaseGame; over: boolean; rows: { uid: string; name: string; score: number }[] }) {
+export function RecordResult({ game, over, rows }: { game: BaseGame; over: boolean; rows: { uid: string; name: string; score: number; detail?: string }[] }) {
   useRecordResult(game, over, rows);
   if (game.mode === 'solo') return <PracticeDone game={game} />;
   return <Celebrate gameId={game.id} over={over} rows={rows} />;

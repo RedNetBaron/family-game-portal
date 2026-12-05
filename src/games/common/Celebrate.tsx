@@ -3,7 +3,8 @@ import { auth } from '../../lib/firebase';
 import { cue } from '../../lib/feedback';
 import { markSeen, seen } from '../../lib/prefs';
 
-type Row = { uid: string; name: string; score: number };
+/** detail: what to show under the winner instead of "N points" (Memory Poker shows the hand). */
+type Row = { uid: string; name: string; score: number; detail?: string };
 
 /**
  * Trophy banner for the winner on a final results screen, with a burst of
@@ -44,7 +45,7 @@ export function Celebrate({ gameId, over, rows }: { gameId: string; over: boolea
         <div>
           <strong>{title}</strong>
           <small>
-            {top} {top === 1 ? 'point' : 'points'}
+            {winners[0].detail ?? `${top} ${top === 1 ? 'point' : 'points'}`}
             {iWon ? ' · nice game!' : ''}
           </small>
         </div>
