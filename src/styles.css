@@ -1166,3 +1166,21 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
 .sheet.score-filters h3 { margin: 0 0 0.2rem; color: var(--gold); }
 .sheet.score-filters h4 { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 .sheet.score-filters .primary { margin-top: 0.8rem; }
+/* Chat: where the posts you haven't read start */
+.unread-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--orange);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.unread-divider::before, .unread-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--orange);
+  opacity: 0.6;
+}
