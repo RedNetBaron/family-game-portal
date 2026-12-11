@@ -86,3 +86,16 @@ test('results due once, only for recently closed turns games', () => {
   assert.equal(dueForResults({ ...g, endsAtMs: now - 7200_000 }, now, 3600_000), false);
   assert.equal(dueForResults({ ...g, mode: 'solo' }, now, 3600_000), false);
 });
+
+import { inviteMessage } from './notify.js';
+
+test('invite push links to the inviter\'s lobby or the Games tab', () => {
+  const lobby = inviteMessage({ from: 'a', fromName: 'Dee', link: '#/game/g1', game: 'letterGrid' });
+  assert.equal(lobby.title, 'Dee invited you to Letter Grid');
+  assert.equal(lobby.link, '/#/game/g1');
+  const open = inviteMessage({ from: 'a', fromName: 'Dee', link: '#/games', game: '' });
+  assert.equal(open.title, 'Dee wants to play');
+  assert.equal(open.link, '/#/games');
+  assert.equal(inviteMessage({ from: 'a', fromName: 'Dee', link: 'https://x', game: '' }).link, '/#/games');
+  assert.equal(inviteMessage(null), null);
+});

@@ -134,3 +134,16 @@ export function dueForResults(game, now, lookbackMs) {
   if (game.mode !== 'turns' || !game.endsAtMs || game.resultsSent) return false;
   return game.endsAtMs <= now && game.endsAtMs > now - lookbackMs;
 }
+
+/** Push for a "come play" invite from the Who's online sheet. */
+export function inviteMessage(ping) {
+  if (!ping || !ping.from || !ping.fromName) return null;
+  const game = ping.game ? GAME_NAMES[ping.game] : null;
+  const link = typeof ping.link === 'string' && ping.link.startsWith('#/') ? `/${ping.link}` : '/#/games';
+  return {
+    title: game ? `${ping.fromName} invited you to ${game}` : `${ping.fromName} wants to play`,
+    body: game ? 'Their live game is waiting in the lobby. Tap to join!' : 'Come pick a game together. Tap to open Family Games.',
+    link,
+    tag: `invite-${ping.from}`,
+  };
+}
