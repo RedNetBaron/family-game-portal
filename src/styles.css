@@ -1147,3 +1147,22 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
 .help-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .help-pick { display: flex; gap: 0.5rem; align-items: center; }
 .help-pick select { flex: 1; min-height: 44px; }
+
+/* Scoreboard filters button + sheet */
+.filters-row { display: flex; align-items: center; gap: 0.8rem; }
+.filters-btn {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; text-align: left;
+  background: var(--bg); border: 1.5px solid var(--gold); border-radius: 14px;
+  padding: 0.55rem 0.9rem; min-height: 52px; color: var(--text); font: inherit; cursor: pointer;
+}
+.filters-icon { color: var(--gold); font-size: 1.2rem; }
+.filters-text { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.filters-text small { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.filters-text span { font-weight: 700; color: var(--gold); overflow-wrap: anywhere; }
+.filters-caret { color: var(--gold); }
+.filters-clear { flex: none; width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); font-size: 1rem; cursor: pointer; }
+.filters-row { gap: 0.6rem; }
+.sheet.score-filters { text-align: left; gap: 0.5rem; }
+.sheet.score-filters h3 { margin: 0 0 0.2rem; color: var(--gold); }
+.sheet.score-filters h4 { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.sheet.score-filters .primary { margin-top: 0.8rem; }
