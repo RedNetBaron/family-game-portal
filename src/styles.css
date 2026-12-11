@@ -1147,3 +1147,22 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
 .help-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .help-pick { display: flex; gap: 0.5rem; align-items: center; }
 .help-pick select { flex: 1; min-height: 44px; }
+
+/* Chat: where the posts you haven't read start */
+.unread-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--orange);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.unread-divider::before, .unread-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--orange);
+  opacity: 0.6;
+}
