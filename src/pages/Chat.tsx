@@ -10,7 +10,7 @@ import {
   serverTimestamp,
   type Timestamp,
 } from 'firebase/firestore';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { deleteField, updateDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import type { Member } from '../lib/useMember';
@@ -44,6 +44,28 @@ function snippet(m: Message): string {
   return flat.length > SNIPPET ? flat.slice(0, SNIPPET - 1) + '…' : flat;
 }
 
+/** When this device last saw the newest chat post (ms), so Chat can open at the first post you haven't read. */
+const READ_KEY = 'fg-chat-read';
+
+function readMark(): number {
+  try {
+    return Number(localStorage.getItem(READ_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveReadMark(ms: number) {
+  try {
+    if (ms > readMark()) localStorage.setItem(READ_KEY, String(ms));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Within this many pixels of the end counts as "at the newest post". */
+const NEAR_BOTTOM = 80;
+
 function timeLabel(ts: Timestamp | null): string {
   if (!ts) return 'sending…';
   const d = ts.toDate();
@@ -60,7 +82,6 @@ export function Chat({ member }: { member: Member }) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const champ = useChampions()[0];
-  const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [people, setPeople] = useState<Person[]>([]);
 
@@ -113,20 +134,102 @@ export function Chat({ member }: { member: Member }) {
     const q = query(collection(db, 'messages'), orderBy('createdAt'), limitToLast(200));
     return onSnapshot(
       q,
-      (snap) =>
+      { includeMetadataChanges: true },
+      (snap) => {
         setMessages(
           snap.docs.map((d) => ({
             id: d.id,
             ...(d.data({ serverTimestamps: 'estimate' }) as Omit<Message, 'id'>),
           })),
-        ),
+        );
+        // A first answer from the phone's cache can be missing the newest posts, so wait for the
+        // server before placing the list (or give up waiting after a moment, when offline).
+        if (!snap.metadata.fromCache) setLoaded(true);
+      },
       () => setError("Couldn't load the chat. Check your connection."),
     );
   }, []);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+    const t = window.setTimeout(() => setLoaded(true), 2500);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  // Opening Chat: jump (no animation) to the first post you haven't read, or to the newest post.
+  // After that, new posts scroll into view only if you're already at the bottom or you sent them.
+  const list = useRef<HTMLOListElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [unreadFrom, setUnreadFrom] = useState<string | null>(null);
+  const pinned = useRef(true);
+  const lastNewest = useRef<string | null>(null);
+
+  function atBottom(el: HTMLElement) {
+    return el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM;
+  }
+
+  function markRead() {
+    const last = messages[messages.length - 1];
+    const ms = last?.createdAt?.toMillis();
+    if (ms) saveReadMark(ms);
+  }
+
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el || !loaded) return;
+    // The list holds the last 200 posts, so watch the newest post rather than the count.
+    const newest = messages[messages.length - 1];
+    const first = lastNewest.current === null;
+    const changed = newest?.id !== lastNewest.current;
+    lastNewest.current = newest?.id ?? '';
+    if (first) {
+      const mark = readMark();
+      const firstUnread = mark
+        ? messages.find((m) => m.uid !== member.uid && (m.createdAt?.toMillis() ?? 0) > mark)
+        : undefined;
+      if (firstUnread) {
+        setUnreadFrom(firstUnread.id); // the effect below scrolls to the divider once it's drawn
+      } else {
+        el.scrollTop = el.scrollHeight;
+        pinned.current = true;
+        markRead();
+      }
+      return;
+    }
+    if (!changed) return;
+    if (pinned.current || newest?.uid === member.uid) {
+      el.scrollTop = el.scrollHeight;
+      pinned.current = true;
+      markRead();
+    }
+  }, [messages, loaded]);
+
+  useLayoutEffect(() => {
+    const el = list.current;
+    const divider = el?.querySelector<HTMLElement>('.unread-divider');
+    if (!el || !divider) return;
+    // Put the divider near the top, just below the top edge.
+    el.scrollTop += divider.getBoundingClientRect().top - el.getBoundingClientRect().top - 8;
+    pinned.current = atBottom(el);
+    if (pinned.current) markRead();
+  }, [unreadFrom]);
+
+  // Keep the newest post in view when the list changes size (keyboard opens, banners come and go).
+  useEffect(() => {
+    const el = list.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (pinned.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  function onScroll() {
+    const el = list.current;
+    if (!el) return;
+    pinned.current = atBottom(el);
+    if (pinned.current) markRead();
+  }
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -158,15 +261,20 @@ export function Chat({ member }: { member: Member }) {
 
   return (
     <section className="chat">
-      <ol className="messages">
+      <ol className="messages" ref={list} onScroll={onScroll} style={loaded ? undefined : { visibility: 'hidden' }}>
         {messages.length === 0 && <li className="empty">No messages yet. Say hi!</li>}
         {messages.map((m) => {
           const mine = m.uid === member.uid;
           const announce = m.uid === ANNOUNCER_UID;
           const tagged = !mine && !!m.mentions && (m.mentions.includes(member.uid) || m.mentions.includes(EVERYONE));
           return (
+            <Fragment key={m.id}>
+            {unreadFrom === m.id && (
+              <li className="unread-divider" role="separator">
+                <span>New messages</span>
+              </li>
+            )}
             <li
-              key={m.id}
               id={`msg-${m.id}`}
               className={`msg${mine ? ' mine' : ''}${tagged ? ' tagged' : ''}${announce ? ' announce' : ''}${flash === m.id ? ' flash' : ''}`}
             >
@@ -256,9 +364,9 @@ export function Chat({ member }: { member: Member }) {
                 )}
               </span>
             </li>
+            </Fragment>
           );
         })}
-        <div ref={bottom} />
       </ol>
       {error && <p className="error" role="alert">{error}</p>}
       {picks.length > 0 && (

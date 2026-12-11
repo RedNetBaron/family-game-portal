@@ -79,6 +79,7 @@ export function Scores({ member }: { member: Member }) {
   const thisMonth = familyMonth(now);
   const [month, setMonth] = useState(thisMonth);
   const [board, setBoard] = useState('overall');
+  const [showFilters, setShowFilters] = useState(false);
   const { results, daily } = useMonthData(month);
   const champions = useChampions();
   const lastChamp = champions.find((c) => c.month === previousMonth(thisMonth));
@@ -88,26 +89,35 @@ export function Scores({ member }: { member: Member }) {
   const today = familyDay(now);
   const streaks = useFamilyStreaks() ?? [];
   const daysLeft = month === thisMonth ? daysLeftIn(today) : 0;
+  const boards = BOARDS.filter((b) => !RETIRED.includes(b.id) || board === b.id || results?.some((r) => r.type === b.id));
+  const boardLabel = BOARDS.find((b) => b.id === board)?.label ?? 'Overall';
 
   return (
     <section className="scores">
       <h2 className="menu-title with-icon"><img src="/icons/scores.png" alt="" width="40" height="40" />Scoreboard</h2>
-      <div className="chips">
-        <button className={month === thisMonth ? 'chip on' : 'chip'} onClick={() => setMonth(thisMonth)}>
-          {monthName(thisMonth)}
-        </button>
-        <button className={month === previousMonth(thisMonth) ? 'chip on' : 'chip'} onClick={() => setMonth(previousMonth(thisMonth))}>
-          {monthName(previousMonth(thisMonth))}
-        </button>
-      </div>
-
       <div className="card">
-        <div className="chips small">
-          {BOARDS.filter((b) => !RETIRED.includes(b.id) || board === b.id || results?.some((r) => r.type === b.id)).map((b) => (
-            <button key={b.id} className={board === b.id ? 'chip on' : 'chip'} onClick={() => setBoard(b.id)}>
-              {b.label}
+        <div className="filters-row">
+          <button className="filters-btn" onClick={() => setShowFilters(true)} aria-haspopup="dialog">
+            <span className="filters-icon" aria-hidden="true">☰</span>
+            <span className="filters-text">
+              <small>Filters · {monthName(month)}</small>
+              <span>{board === 'overall' ? 'Overall (all games)' : boardLabel}</span>
+            </span>
+            <span className="filters-caret" aria-hidden="true">▾</span>
+          </button>
+          {(board !== 'overall' || month !== thisMonth) && (
+            <button
+              className="filters-clear"
+              aria-label="Clear filters"
+              title="Clear filters"
+              onClick={() => {
+                setBoard('overall');
+                setMonth(thisMonth);
+              }}
+            >
+              ✕
             </button>
-          ))}
+          )}
         </div>
         <p className="hint">
           {month === thisMonth
@@ -137,6 +147,18 @@ export function Scores({ member }: { member: Member }) {
           </ol>
         )}
       </div>
+
+      {showFilters && (
+        <ScoreFilters
+          months={[thisMonth, previousMonth(thisMonth)]}
+          month={month}
+          setMonth={setMonth}
+          boards={boards}
+          board={board}
+          setBoard={setBoard}
+          onClose={() => setShowFilters(false)}
+        />
+      )}
 
       <FamilyStandings member={member} rows={overall} />
 
@@ -187,6 +209,78 @@ export function Scores({ member }: { member: Member }) {
         </ul>
       </details>
     </section>
+  );
+}
+
+type Board = { id: string; label: string };
+
+/** The Scoreboard's filter choices (month and game), in a sheet so the main screen stays clean. */
+function ScoreFilters(props: {
+  months: string[];
+  month: string;
+  setMonth: (m: string) => void;
+  boards: Board[];
+  board: string;
+  setBoard: (b: string) => void;
+  onClose: () => void;
+}) {
+  const { months, month, setMonth, boards, board, setBoard, onClose } = props;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const dailies = boards.filter((b) => DAILY_GAMES.includes(b.id)).sort((a, b) => a.label.localeCompare(b.label));
+  const anytime = boards.filter((b) => b.id !== 'overall' && !DAILY_GAMES.includes(b.id)).sort((a, b) => a.label.localeCompare(b.label));
+  const pick = (id: string) => {
+    setBoard(id);
+    onClose();
+  };
+  const chips = (list: Board[]) => (
+    <div className="chips small">
+      {list.map((b) => (
+        <button key={b.id} className={board === b.id ? 'chip on' : 'chip'} onClick={() => pick(b.id)}>
+          {b.label}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet card score-filters" role="dialog" aria-modal="true" aria-label="Scoreboard filters" onClick={(e) => e.stopPropagation()}>
+        <button className="sheet-close link" onClick={onClose} aria-label="Close">✕</button>
+        <h3>Filters</h3>
+        <h4>Month</h4>
+        <div className="chips">
+          {months.map((m) => (
+            <button key={m} className={month === m ? 'chip on' : 'chip'} onClick={() => setMonth(m)}>
+              {monthName(m)}
+            </button>
+          ))}
+        </div>
+        <h4>Scores for</h4>
+        <div className="chips">
+          <button className={board === 'overall' ? 'chip on' : 'chip'} onClick={() => pick('overall')}>
+            Overall (all games)
+          </button>
+        </div>
+        {dailies.length > 0 && (
+          <>
+            <h4>Dailies</h4>
+            {chips(dailies)}
+          </>
+        )}
+        {anytime.length > 0 && (
+          <>
+            <h4>Anytime games</h4>
+            {chips(anytime)}
+          </>
+        )}
+        <button className="primary" onClick={onClose}>
+          Done
+        </button>
+      </div>
+    </div>
   );
 }
 
