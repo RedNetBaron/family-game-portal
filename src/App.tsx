@@ -4,6 +4,7 @@ import { useHash } from './lib/useHash';
 import { useMember, type Member } from './lib/useMember';
 import { useWaiting } from './lib/useWaiting';
 import { SettingsButton } from './pages/SettingsSheet';
+import { WhosOnlineButton } from './pages/WhosOnline';
 import { Chat } from './pages/Chat';
 import { CategoryDashSetup } from './games/categoryDash/CategoryDashSetup';
 import { GameScreen } from './games/GameScreen';
@@ -79,6 +80,7 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           Family Games
         </button>
         <div className="top-actions">
+          <WhosOnlineButton member={member} />
           <SettingsButton member={member} />
           <ProfileMenu name={member.name} />
         </div>

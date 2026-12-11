@@ -1147,3 +1147,31 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
 .help-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .help-pick { display: flex; gap: 0.5rem; align-items: center; }
 .help-pick select { flex: 1; min-height: 44px; }
+/* Who's online (header button, sheet, invite banner) */
+.online-btn { position: relative; }
+.online-count {
+  position: absolute; top: -4px; right: -6px; min-width: 1.2rem; height: 1.2rem; padding: 0 0.3rem;
+  border-radius: 999px; background: #2ecc40; color: #06210b; font-size: 0.75rem; font-weight: 800;
+  display: grid; place-items: center; line-height: 1; box-shadow: 0 0 0 2px var(--bg);
+}
+.sheet.who-online { text-align: left; gap: 0.5rem; }
+.sheet.who-online > h3 { margin: 0; color: var(--gold); }
+.sheet.who-online .hint.small { font-size: 0.82rem; }
+.online-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.online-list li { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.online-list li:first-child { border-top: 0; }
+.online-list .who { display: grid; flex: 1; min-width: 0; }
+.online-list .who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.online-list .who small { color: var(--muted); font-size: 0.82rem; }
+.online-list li.on .who small { color: #6fe07c; }
+.online-list .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: transparent; border: 2px solid #6b5a46; }
+.online-list .dot.on { background: #2ecc40; border-color: #2ecc40; box-shadow: 0 0 6px rgba(46, 204, 64, 0.7); }
+.online-list .pill.invite { min-height: 36px; padding: 0.3em 0.9em; color: var(--gold); border-color: var(--gold); }
+.online-list .pill.invite:disabled { color: #6fe07c; border-color: #2f6a35; }
+.invite-banner {
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 64px); z-index: 40;
+  width: min(420px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem;
+  border: 1px solid #2ecc40; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.invite-banner .invite-text { flex: 1 1 100%; }
+.invite-banner .primary { text-decoration: none; display: inline-block; }

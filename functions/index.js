@@ -2,14 +2,14 @@ import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { setGlobalOptions } from 'firebase-functions/v2';
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { createRequire } from 'node:module';
 import { cleanGuess, markGuess, MAX_GUESSES, WORD_LENGTH } from './shared/dailyword.js';
 import { DAILY_GRACE_SECONDS, DAILY_SECONDS, makePuzzle, replay, dailyTargetPoints } from './shared/numbers.js';
 import { PLAY_POINTS, dailyWordPoints, familyDay, familyMonth, monthName, previousDay, previousMonth, standings, familyStandings } from './shared/scoring.js';
-import { byPrefs, DEAD_TOKEN_CODES, dueForReminder, dueForResults, mentionMessage, newGameMessage, replyMessage, recipients, reminderMessage, resultsMessage, REMIND_HOURS_BEFORE } from './notify.js';
+import { byPrefs, DEAD_TOKEN_CODES, inviteMessage, dueForReminder, dueForResults, mentionMessage, newGameMessage, replyMessage, recipients, reminderMessage, resultsMessage, REMIND_HOURS_BEFORE } from './notify.js';
 import { DAILY_GRACE_SECONDS as CUBES_GRACE, DAILY_LEVEL as CUBES_LEVEL, DAILY_SECONDS as CUBES_SECONDS, countCubes, dailyCubesPoints, makePile } from './shared/cubes.js';
 import { DAILY_GRACE_SECONDS as LADDER_GRACE, DAILY_LENGTH as LADDER_LENGTH, DAILY_SECONDS as LADDER_SECONDS, dailyLadderPoints, makeLadder, replayLadder, wordLists } from './shared/ladder.js';
 
@@ -335,6 +335,17 @@ export const notifyMention = onDocumentCreated('messages/{id}', async (event) =>
     const sent = await send(all.filter((t) => t.uid === reply.uid).map((t) => t.token), reply);
     console.log(`reply in ${event.params.id}: ${sent} sent`);
   }
+});
+
+/** "Come play" invite from the Who's online sheet: push to the invited person (if they get game pushes). */
+export const notifyInvite = onDocumentWritten('pings/{uid}', async (event) => {
+  const ping = event.data?.after?.data();
+  if (!ping) return;
+  const msg = inviteMessage(ping);
+  if (!msg) return;
+  const tokens = (await allTokens('games')).filter((t) => t.uid === event.params.uid);
+  const sent = await send(tokens.map((t) => t.token), msg);
+  console.log(`invite to ${event.params.uid}: ${sent} sent`);
 });
 
 /** Today's Daily Ladder (start, end, par), picked the first time anyone starts. Never readable by the app. */
