@@ -125,7 +125,7 @@ export function DailyPoker({ member }: { member: Member }) {
               className="primary"
               disabled={shared}
               onClick={async () => {
-                await shareDaily(member, GAME, d.day, `${String(play.hand)} 🃏 +${play.points} points`);
+                await shareDaily(member, GAME, d.day, play.points === 5 ? `found the best hand 🃏🎯 +${play.points} points` : `🃏 +${play.points} points`);
                 setShared(true);
               }}
             >
