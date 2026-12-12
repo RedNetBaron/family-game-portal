@@ -1,4 +1,5 @@
 import { BANK } from './trivia-questions.js';
+import { questionKey } from './history.js';
 export const QUESTION_COUNTS = [10, 15, 20];
 export const PER_QUESTION_PRESETS = [10, 20, 30];
 export const MIN_PER_QUESTION = 5;
@@ -13,9 +14,14 @@ function shuffle(arr, rand) {
     }
     return a;
 }
-export function pickQuestions(categories, count, rand = Math.random) {
-    const pool = categories.flatMap((category) => BANK[category].map(([question, right, w1, w2, w3]) => ({ category, question, right, wrong: [w1, w2, w3] })));
+/**
+ * Picks questions, never-played ones first, then the ones played longest ago (used is the
+ * family history: question key -> when it was last played).
+ */
+export function pickQuestions(categories, count, rand = Math.random, used = {}) {
+    const pool = categories.flatMap((category) => BANK[category].map(([question, right, w1, w2, w3]) => ({ category, question, right, wrong: [w1, w2, w3], last: used[questionKey(question)] || 0 })));
     return shuffle(pool, rand)
+        .sort((a, b) => a.last - b.last)
         .slice(0, count)
         .map(({ category, question, right, wrong }) => {
         const choices = shuffle([right, ...wrong], rand);

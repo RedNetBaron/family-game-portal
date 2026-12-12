@@ -11,6 +11,7 @@ import { deal } from './shared/poker.js';
 import { isDailyOn, nextDailyDay } from './shared/schedule.js';
 import { familyDay, previousDay } from './shared/scoring.js';
 import { answerOf, makeProblems, problemCount } from './shared/sprint.js';
+import { gridWords, questionKey, restingWords, stamp } from './shared/history.js';
 import { pickQuestions } from './shared/trivia.js';
 import { CATEGORIES } from './shared/trivia-questions.js';
 
@@ -24,7 +25,9 @@ const CLUES = () => (clueIndex ??= wordIndex(require('./shared/crossword-clues.j
  */
 const GAMES = {
   dailyCrossword: {
-    make: () => makeCrossword(CLUES()),
+    history: 'crossword',
+    make: (used) => makeCrossword(CLUES(), Math.random, restingWords(used)),
+    keys: (p) => gridWords(p.grid),
     view: (p) => ({ pattern: blankGrid(p.grid), clues: p.clues }),
     finish: (p, input, late) => {
       const fill = cleanFill(input?.fill);
@@ -34,7 +37,9 @@ const GAMES = {
     points: (r, seconds) => dailyCrosswordPoints(r.solved, seconds),
   },
   dailyTrivia: {
-    make: () => ({ questions: pickQuestions(CATEGORIES, TRIVIA_COUNT) }),
+    history: 'trivia',
+    make: (used) => ({ questions: pickQuestions(CATEGORIES, TRIVIA_COUNT, Math.random, used) }),
+    keys: (p) => p.questions.map((q) => questionKey(q.question)),
     view: (p) => ({ questions: p.questions.map(({ category, question, choices }) => ({ category, question, choices })) }),
     finish: (p, input, late, play) => {
       const picks = (play.picks || []).slice(0, TRIVIA_COUNT);
@@ -79,12 +84,17 @@ const GAMES = {
 
 async function puzzleFor(db, FieldValue, game, day) {
   const { prefix } = NEW_DAILIES[game];
+  const g = GAMES[game];
   const ref = db.collection('dailySecrets').doc(`${prefix}_${day}`);
+  // Trivia and Crossword skip what the family played recently (contentHistory).
+  const historyRef = g.history ? db.collection('contentHistory').doc(g.history) : null;
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (snap.exists) return snap.get('puzzle');
-    const puzzle = GAMES[game].make();
+    const used = historyRef ? ((await tx.get(historyRef)).get('used') ?? {}) : {};
+    const puzzle = g.make(used);
     tx.set(ref, { puzzle, createdAt: FieldValue.serverTimestamp() });
+    if (historyRef) tx.set(historyRef, { used: stamp(g.keys(puzzle)) }, { merge: true });
     return puzzle;
   });
 }

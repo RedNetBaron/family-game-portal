@@ -11,7 +11,7 @@ export type TriviaQuestion = {
     choices: string[];
     answer: number;
 };
-export declare function pickQuestions(categories: Category[], count: number, rand?: () => number): TriviaQuestion[];
+export declare function pickQuestions(categories: Category[], count: number, rand?: () => number, used?: Record<string, number>): TriviaQuestion[];
 /** Total time for a round: every question's timer plus the reveal pauses. */
 export declare function roundSeconds(count: number, perQuestion: number): number;
 /** A player's answer is stored as "choice:milliseconds", with choice -1 when time ran out. */

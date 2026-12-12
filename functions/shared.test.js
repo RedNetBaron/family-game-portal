@@ -151,7 +151,7 @@ test('mini crossword: grids are real words, all different, with a clue each', as
     assert.equal(p.clues.length, entries.length);
     const words = entries.map((e) => X.wordAt(p.grid, e));
     assert.equal(new Set(words).size, words.length);
-    words.forEach((w, i) => assert.equal(index.clues[w], p.clues[i]));
+    words.forEach((w, i) => assert.ok(index.clues[w].includes(p.clues[i])));
     assert.ok(X.isSolved(p.grid, p.grid.map((r) => r.replace(/#/g, ' '))));
     assert.equal(X.isSolved(p.grid, X.blankGrid(p.grid)), false);
     assert.equal(X.layout(X.blankGrid(p.grid)).entries.length, entries.length);
@@ -160,6 +160,36 @@ test('mini crossword: grids are real words, all different, with a clue each', as
   assert.equal(X.dailyCrosswordPoints(true, 45), 5);
   assert.equal(X.dailyCrosswordPoints(true, 300), 2);
   assert.equal(X.dailyCrosswordPoints(false, 30), 1);
+});
+
+test('history: crossword skips resting words, trivia plays unseen questions first', async () => {
+  const { createRequire } = await import('node:module');
+  const X = await import('./shared/crossword.js');
+  const H = await import('./shared/history.js');
+  const T = await import('./shared/trivia.js');
+  const { BANK } = await import('./shared/trivia-questions.js');
+  const index = X.wordIndex(createRequire(import.meta.url)('./shared/crossword-clues.json'));
+  const now = Date.parse('2027-01-10');
+  const used = { ten: now - 3 * 864e5, yes: now - 10 * 864e5, red: now - 30 * 864e5 };
+  const [three, one, two] = H.restingWords(used, now);
+  assert.deepEqual([...three].sort(), ['ten', 'yes']);
+  assert.deepEqual([...one], ['ten']);
+  assert.equal(two.size, 0);
+  const avoid = new Set(['ten', 'yes', 'red', 'men', 'area', 'ears', 'earn', 'treat']);
+  for (let n = 0; n < 20; n++) {
+    const p = X.makeCrossword(index, Math.random, [avoid]);
+    assert.ok(H.gridWords(p.grid).every((w) => !avoid.has(w)));
+  }
+  assert.deepEqual(H.gridWords(['ab#cd', 'efghi', 'jklmn', 'opqrs', 'tuvwx']).slice(0, 4), ['efghi', 'jklmn', 'opqrs', 'tuvwx']);
+  assert.equal(H.questionKey('What is 2+2?'), H.questionKey('What is 2+2?'));
+  // Everything in Geography but 3 questions has been played: those 3 come first.
+  const geo = BANK.Geography.map((q) => q[0]);
+  const seen = Object.fromEntries(geo.slice(3).map((q) => [H.questionKey(q), now]));
+  const picked = T.pickQuestions(['Geography'], 3, Math.random, seen).map((q) => q.question).sort();
+  assert.deepEqual(picked, geo.slice(0, 3).sort());
+  // Then the ones played longest ago.
+  seen[H.questionKey(geo[0])] = 1; seen[H.questionKey(geo[1])] = now; seen[H.questionKey(geo[2])] = now;
+  assert.equal(T.pickQuestions(['Geography'], 1, Math.random, seen)[0].question, geo[0]);
 });
 
 test('new Dailies: points stay between 1 and 5', async () => {
