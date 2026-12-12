@@ -112,7 +112,7 @@ function tryFill(index, pattern, rand, budget, avoid) {
       const pat = s.cells.map(([r, c]) => g[r][c]);
       if (pat.every(Boolean)) {
         const w = pat.join('');
-        if (!index.clues[w]) return false;
+        if (!index.clues[w] || avoid.has(w)) return false;
         continue;
       }
       const c = candidates(index, pat).filter((w) => !used.has(w) && !avoid.has(w));
