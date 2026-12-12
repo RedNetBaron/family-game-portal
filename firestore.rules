@@ -72,6 +72,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Family Trivia / Mini Crossword "already played" history, so questions and crossword
+    // words don't repeat: { used: { key: millis } }. Any member's new game adds to it.
+    match /contentHistory/{kind} {
+      allow read: if isMember();
+      allow create, update: if isMember()
+        && kind in ['trivia', 'crossword']
+        && request.resource.data.keys().hasOnly(['used'])
+        && request.resource.data.used is map;
+      allow delete: if false;
+    }
+
     // Which kinds of push each person wants (Settings > Notifications). Read by the server.
     match /notifyPrefs/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;

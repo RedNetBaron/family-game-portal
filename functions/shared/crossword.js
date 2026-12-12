@@ -57,8 +57,13 @@ export function wordAt(rows, e) {
   return cellsOf(e).map(([r, c]) => rows[r][c]).join('');
 }
 
-/** Lists of clued words by length, built once from the clue file ({ word: clue }). */
-export function wordIndex(clues) {
+/**
+ * Lists of clued words by length, built once from the clue file ({ word: clue or [clues] }).
+ * index.clues maps each word to its list of clues.
+ */
+export function wordIndex(file) {
+  const clues = {};
+  for (const [w, c] of Object.entries(file)) clues[w] = Array.isArray(c) ? c : [c];
   const byLen = {};
   for (const w of Object.keys(clues)) {
     if (!/^[a-z]{3,5}$/.test(w)) continue;
@@ -87,7 +92,7 @@ function candidates(index, pattern) {
   return pool.filter((w) => pattern.every((ch, i) => !ch || w[i] === ch));
 }
 
-function tryFill(index, pattern, rand, budget) {
+function tryFill(index, pattern, rand, budget, avoid) {
   const g = pattern.map((r) => r.split('').map((ch) => (ch === '#' ? '#' : '')));
   const slots = layout(pattern).entries.filter((e) => e.len >= 3).map((e) => ({ e, cells: cellsOf(e) }));
   const used = new Set();
@@ -110,7 +115,7 @@ function tryFill(index, pattern, rand, budget) {
         if (!index.clues[w]) return false;
         continue;
       }
-      const c = candidates(index, pat).filter((w) => !used.has(w));
+      const c = candidates(index, pat).filter((w) => !used.has(w) && !avoid.has(w));
       if (!c.length) return false;
       if (!best || c.length < bestC.length) {
         best = s;
@@ -135,13 +140,22 @@ function tryFill(index, pattern, rand, budget) {
   return rec() ? g.map((r) => r.join('')) : null;
 }
 
-/** A new puzzle: { grid: answer rows with '#' for black squares, clues: one per entry in layout order }. */
-export function makeCrossword(index, rand = Math.random) {
+/**
+ * A new puzzle: { grid: answer rows with '#' for black squares, clues: one per entry in layout order }.
+ * avoid holds recently played words: one Set, or a list of Sets from strictest to loosest
+ * (e.g. words from the last 3 weeks, then the last week). If a grid can't be filled while
+ * leaving those out, it moves on to the next looser set, and finally leaves out nothing.
+ */
+export function makeCrossword(index, rand = Math.random, avoid = []) {
+  const pick = (list) => list[Math.floor(rand() * list.length)];
+  const tiers = [...(avoid instanceof Set ? [avoid] : avoid).filter((t) => t.size), new Set()];
+  // A few tries per strict tier keeps this quick on a phone; the last (no limits) gets the rest.
   for (let attempt = 0; attempt < 400; attempt++) {
+    const skip = tiers[Math.min(tiers.length - 1, Math.floor(attempt / 25))];
     const pattern = PATTERNS[Math.floor(rand() * PATTERNS.length)];
-    const grid = tryFill(index, pattern, rand, 3000);
+    const grid = tryFill(index, pattern, rand, 3000, skip);
     if (grid) {
-      const clues = layout(grid).entries.map((e) => index.clues[wordAt(grid, e)]);
+      const clues = layout(grid).entries.map((e) => pick(index.clues[wordAt(grid, e)]));
       return { grid, clues };
     }
   }
