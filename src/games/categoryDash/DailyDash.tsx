@@ -101,7 +101,7 @@ export function DailyDash({ member }: { member: Member }) {
               className="primary"
               disabled={shared}
               onClick={async () => {
-                await shareDaily(member, GAME, d.day, `${got}/${DASH_COUNT} for the letter ${letter} 🏃 +${play.points} points`);
+                await shareDaily(member, GAME, d.day, `${got}/${DASH_COUNT} 🏃 +${play.points} points`);
                 setShared(true);
               }}
             >

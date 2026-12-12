@@ -134,7 +134,7 @@ export function DailyTarget({ member }: { member: Member }) {
 
   async function share() {
     if (!play?.done) return;
-    const how = play.distance === 0 ? `hit ${play.target} exactly 🎯 in ${play.seconds}s` : `got within ${play.distance} of ${play.target}`;
+    const how = play.distance === 0 ? `hit the target exactly 🎯 in ${play.seconds}s` : `got within ${play.distance} of the target`;
     await addDoc(collection(db, 'messages'), {
       uid: member.uid,
       name: member.name,

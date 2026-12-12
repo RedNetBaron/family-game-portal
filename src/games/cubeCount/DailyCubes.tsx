@@ -120,7 +120,7 @@ export function DailyCubes({ member }: { member: Member }) {
       play.guess === null || play.guess === undefined
         ? "ran out of time"
         : play.off === 0
-          ? `counted all ${play.answer} cubes exactly 🎯 in ${play.seconds}s`
+          ? `counted every cube exactly 🎯 in ${play.seconds}s`
           : `was off by ${play.off}`;
     await addDoc(collection(db, 'messages'), {
       uid: member.uid,
