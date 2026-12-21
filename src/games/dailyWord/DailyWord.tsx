@@ -163,7 +163,7 @@ export function DailyWord({ member }: { member: Member }) {
 
   return (
     <section className="dw">
-      <header className="lg-head">
+      <header className="lg-head dated">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/daily-word.png" alt="" width="40" height="40" />Daily Word</h2>
         <HowToLink game="daily-word" />

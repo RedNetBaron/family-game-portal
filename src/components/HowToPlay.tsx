@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { BaseGame } from '../games/common/api';
 import { useGame } from '../games/common/Phases';
 import { markSeen, seen } from '../lib/prefs';
+import { TopPlayersButton } from './TopPlayers';
 
 type HowTo = { name: string; icon: string; steps: string[] };
 
@@ -210,13 +211,16 @@ const TYPE_KEYS: Record<string, string> = {
 
 const OPEN_EVENT = 'openhowto';
 
-/** "How to play" button for a game's header. */
+/** A game header's buttons: 🏆 top 5 this month, then the "How to play" ?. */
 export function HowToLink({ game }: { game: string }) {
   if (!HOW_TO[game]) return null;
   return (
-    <button type="button" className="howto-btn" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: game }))} aria-label="How to play">
+    <>
+      <TopPlayersButton game={game} />
+      <button type="button" className="howto-btn" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: game }))} aria-label="How to play">
       ?
-    </button>
+      </button>
+    </>
   );
 }
 

@@ -155,7 +155,7 @@ export function DailyShell({
 
   return (
     <section className="lg daily-page">
-      <header className="lg-head">
+      <header className="lg-head dated">
         <a href={back.href} className="link">‹ {back.label}</a>
         <h2 className="with-icon"><img src={info.icon} alt="" width="40" height="40" /><span className="clip">{info.name}</span></h2>
         <HowToLink game={info.href.replace('#/games/', '')} />
