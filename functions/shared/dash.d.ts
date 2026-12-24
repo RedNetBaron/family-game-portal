@@ -1,5 +1,6 @@
 export declare const CATEGORY_COUNTS: number[];
 export declare const TIMER_PRESETS: number[];
+export declare const CHALLENGE_MS: number;
 /** Lowercase, drop a leading "the/a/an", keep only letters and digits. */
 export declare function normalize(answer: string): string;
 export declare function startsWithLetter(answer: string, letter: string): boolean;

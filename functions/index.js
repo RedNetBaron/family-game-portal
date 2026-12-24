@@ -81,8 +81,10 @@ export const remindTurns = onSchedule({ schedule: 'every 60 minutes', timeZone: 
       console.log(`reminder for ${d.id}: ${sent} sent`);
     }
   }
-  await notifyResults(now);
 });
+
+/** Every 5 minutes, so players hear about a closed game while there's still time to challenge its answers. */
+export const announceResults = onSchedule({ schedule: 'every 5 minutes', timeZone: 'America/Chicago' }, () => notifyResults(Date.now()));
 
 /** Take-turns games that closed lately: tell everyone who played that the results are in (once). */
 async function notifyResults(now) {
@@ -90,9 +92,9 @@ async function notifyResults(now) {
   const snap = await db.collection('games').where('endsAt', '>', Timestamp.fromMillis(now - lookbackMs)).where('endsAt', '<=', Timestamp.fromMillis(now)).get();
   let tokens = null;
   for (const d of snap.docs) {
-    const game = d.data();
-    if (!dueForResults({ ...game, endsAtMs: game.endsAt?.toMillis(), resultsSent: !!game.resultsSentAt }, now, lookbackMs)) continue;
-    const msg = resultsMessage(d.id, game);
+    const game = { ...d.data(), endsAtMs: d.get('endsAt')?.toMillis() };
+    if (!dueForResults({ ...game, resultsSent: !!game.resultsSentAt }, now, lookbackMs)) continue;
+    const msg = resultsMessage(d.id, game, now);
     await d.ref.update({ resultsSentAt: FieldValue.serverTimestamp() });
     if (!msg) continue;
     tokens ??= await allTokens('results');

@@ -6,7 +6,7 @@ import { CloseEarly, modeTitle, Countdown, Lobby, ms, TurnIntro, useGame, useMyP
 import { formatDuration } from '../letterGrid/logic';
 import { saveMyVotes, useVotes, type CategoryGame } from './api';
 import { AnswerSheet } from './AnswerSheet';
-import { scoreGame, type AnswerStatus } from './logic';
+import { CHALLENGE_MS, scoreGame, type AnswerStatus } from './logic';
 import { Loading, GameMissing } from '../../components/Loading';
 
 export function CategoryDashGame({ gameId, member }: { gameId: string; member: Member }) {
@@ -49,7 +49,7 @@ export function CategoryDashGame({ gameId, member }: { gameId: string; member: M
       body = (
         <TurnIntro game={game} member={member}>
           You get <strong>{formatDuration(game.seconds)}</strong> to fill in {n} categories, all starting with the same
-          letter. The letter is revealed when you start.
+          letter. The letter is revealed when you start. Afterward, you can challenge answers that don't fit.
         </TurnIntro>
       );
     } else if (myDeadline !== null) {
@@ -119,6 +119,18 @@ const STATUS_LABEL: Record<AnswerStatus, string> = {
   rejected: 'voted out',
 };
 
+/** "7:45 PM", with the weekday when it isn't today. */
+function clock(at: number) {
+  const d = new Date(at);
+  const today = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString([], { ...(today ? {} : { weekday: 'short' }), hour: 'numeric', minute: '2-digit' });
+}
+
+function minutesLeft(left: number) {
+  const m = Math.ceil(left / 60_000);
+  return m === 1 ? '1 minute' : `${m} minutes`;
+}
+
 function Results({ game, member }: { game: CategoryGame; member: Member }) {
   const plays = usePlays(game.id);
   const votes = useVotes(game.id, plays !== null);
@@ -159,6 +171,9 @@ function Results({ game, member }: { game: CategoryGame; member: Member }) {
   }
 
   const others = Math.max(0, done.length - 1);
+  // Only people who played can challenge, and their 👎 counts until an hour after the game closes.
+  const challengeUntil = endsAt === null ? null : endsAt + CHALLENGE_MS;
+  const canChallenge = others > 0 && done.some((p) => p.uid === member.uid) && (challengeUntil === null || now < challengeUntil);
 
   return (
     <div className="lg-results">
@@ -166,7 +181,7 @@ function Results({ game, member }: { game: CategoryGame; member: Member }) {
       <div className="card">
         <div className="cd-result-head">
           <div className="cd-letter small">{game.letter}</div>
-          <h3>{final ? 'Final results' : 'Standings so far'}</h3>
+          <h3>{!final ? 'Standings so far' : canChallenge ? 'Results' : 'Final results'}</h3>
         </div>
         {!final && (
           <p className="hint">
@@ -188,9 +203,25 @@ function Results({ game, member }: { game: CategoryGame; member: Member }) {
         </ol>
       </div>
 
+      {canChallenge && (
+        <div className="card cd-challenge" role="note">
+          <strong>👎 Don't agree with an answer? Challenge it!</strong>
+          <p>
+            Tap Challenge next to any answer below that doesn't fit its category. If more than half of the other players
+            agree, it scores 0.
+          </p>
+          {challengeUntil !== null && (
+            <p className="cd-challenge-time">
+              {final
+                ? `${minutesLeft(challengeUntil - now)} left. Scores are final at ${clock(challengeUntil)}.`
+                : `You can challenge until ${clock(challengeUntil)}, 1 hour after the game closes.`}
+            </p>
+          )}
+        </div>
+      )}
+
       {others > 0 && (
         <p className="hint">
-          Think an answer doesn't fit its category? Tap 👎 on it. If most of the other players agree, it scores 0.
           Multi-word answers score a point for each word when every main word starts with the letter (“and”, “of” and similar words are skipped).
           Crossed-out “match” answers were given by more than one person.
         </p>
@@ -204,7 +235,7 @@ function Results({ game, member }: { game: CategoryGame; member: Member }) {
           <ul>
             {byCategory[c].map((a) => {
               const key = `${c}|${a.uid}`;
-              const canVote = a.uid !== member.uid && a.status !== 'blank' && a.status !== 'wrong-letter';
+              const canVote = canChallenge && a.uid !== member.uid && a.status !== 'blank' && a.status !== 'wrong-letter';
               return (
                 <li key={a.uid} className={`cd-answer ${a.status}`}>
                   <span className="who">{a.name}</span>
@@ -214,10 +245,10 @@ function Results({ game, member }: { game: CategoryGame; member: Member }) {
                     <button
                       className={mine[key] ? 'vote on' : 'vote'}
                       aria-pressed={!!mine[key]}
-                      aria-label={`Reject ${a.name}'s answer`}
+                      aria-label={`Challenge ${a.name}'s answer`}
                       onClick={() => toggle(key)}
                     >
-                      👎{a.rejectVotes ? ` ${a.rejectVotes}/${others}` : ''}
+                      👎 {a.rejectVotes ? `${a.rejectVotes}/${others}` : 'Challenge'}
                     </button>
                   )}
                 </li>

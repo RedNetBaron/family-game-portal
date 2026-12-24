@@ -1,5 +1,6 @@
 import { collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { CHALLENGE_MS } from '../../../functions/shared/dash.js';
 import { familyDay, placements } from '../../../functions/shared/scoring.js';
 import { auth, db } from '../../lib/firebase';
 import { useNow } from '../../lib/useNow';
@@ -91,6 +92,11 @@ export function usePlays(gameId: string): Play[] | null {
 export function gameStatus(g: BaseGame, now: number, uid: string): { label: string; active: boolean } {
   const ends = ms(g.endsAt);
   if (g.mode === 'solo') return ends && now < ends ? { label: 'Practice', active: false } : { label: 'Practice done', active: false };
+  // Category Dash: players can still challenge answers for a while after the game closes.
+  const closed = !!ends && (now >= ends || g.status === 'done');
+  if (closed && g.type === 'categoryDash' && g.players[uid] && Object.keys(g.players).length > 1 && now < ends + CHALLENGE_MS) {
+    return { label: `Challenges open · ${Math.ceil((ends + CHALLENGE_MS - now) / 60_000)}m left`, active: true };
+  }
   if (g.mode === 'live') {
     if (g.status === 'lobby') return { label: 'Waiting for players', active: true };
     if (g.status === 'done') return { label: 'Finished', active: false };

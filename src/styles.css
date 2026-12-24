@@ -320,7 +320,11 @@ a.menu-item:active { background: var(--surface-2); }
 .cd-result-head h3 { margin: 0; }
 .cd-cat h4 { margin: 0 0 0.5rem; color: var(--gold); font-size: 1rem; }
 .cd-cat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
-.cd-answer { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto auto; align-items: center; gap: 0.5rem; min-height: 36px; }
+.cd-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; min-height: 36px; }
+/* Name above the answer, so long answers still fit beside the Challenge button. */
+.cd-answer .who, .cd-answer .ans { grid-column: 1; margin-left: 0; padding-left: 0; }
+.cd-answer .pts { grid-column: 2; grid-row: 1 / span 2; }
+.cd-answer .vote { grid-column: 3; grid-row: 1 / span 2; }
 .cd-answer .who { color: var(--muted); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cd-answer .ans { overflow-wrap: anywhere; }
 .cd-answer .pts { font-size: 0.8rem; color: var(--gold); white-space: nowrap; }
@@ -332,6 +336,11 @@ a.menu-item:active { background: var(--surface-2); }
   min-height: 32px; font-size: 0.85rem; color: var(--text);
 }
 .vote.on { border-color: var(--danger); background: #3a1a14; }
+
+.cd-challenge { border: 1px solid var(--orange); background: linear-gradient(180deg, #3a2010, var(--surface)); }
+.cd-challenge strong { color: var(--gold); font-size: 1.05rem; }
+.cd-challenge p { margin: 0.4rem 0 0; }
+.cd-challenge .cd-challenge-time { font-weight: 700; }
 
 /* Family Trivia */
 .tq { display: grid; gap: 0.8rem; }
