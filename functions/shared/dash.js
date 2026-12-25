@@ -1,6 +1,8 @@
 // Category Dash: pure scoring logic.
 export const CATEGORY_COUNTS = [6, 9, 12];
 export const TIMER_PRESETS = [60, 120, 180];
+/** How long after a game closes players can still challenge (👎) each other's answers. Keep firestore.rules (votes) in step. */
+export const CHALLENGE_MS = 3600_000;
 /** Lowercase, drop a leading "the/a/an", keep only letters and digits. */
 export function normalize(answer) {
     return answer

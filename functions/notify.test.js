@@ -99,3 +99,10 @@ test('invite push links to the inviter\'s lobby or the Games tab', () => {
   assert.equal(inviteMessage({ from: 'a', fromName: 'Dee', link: 'https://x', game: '' }).link, '/#/games');
   assert.equal(inviteMessage(null), null);
 });
+
+test('Category Dash results push says how long is left to challenge', () => {
+  const g = { type: 'categoryDash', mode: 'turns', createdByName: 'Dee', players: { a: 'A', b: 'B' }, endsAtMs: 1000 };
+  assert.match(resultsMessage('g', g, 1000 + 4 * 60_000).body, /56 minutes to challenge/);
+  assert.match(resultsMessage('g', g, 1000 + 2 * 3600_000).body, /game is over/);
+  assert.match(resultsMessage('g', { ...g, type: 'trivia' }, 1000).body, /game is over/);
+});

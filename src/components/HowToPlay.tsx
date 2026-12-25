@@ -131,7 +131,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'You get one letter and a list of categories, like "A fruit" or "Something in a kitchen".',
       'Type an answer for each category that starts with that letter before time runs out.',
       'Answers nobody else gave score a point. Extra words that start with the letter score extra.',
-      "After the round, the family can vote out answers that don't fit.",
+      "See an answer that doesn't fit? Tap 👎 Challenge on the results page. If more than half of the other players agree, it scores 0. You have until 1 hour after the game closes.",
     ],
   },
   'word-ladder': {

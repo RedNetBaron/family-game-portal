@@ -337,6 +337,12 @@ service cloud.firestore {
         return g.endsAt != null && g.endsAt < request.time;
       }
 
+      // Answers can be challenged until an hour after the game closes (CHALLENGE_MS in dash.js).
+      function challengesOpen() {
+        let g = get(/databases/$(database)/documents/games/$(gameId)).data;
+        return g.endsAt == null || request.time < g.endsAt + duration.value(1, 'h');
+      }
+
       // Each player's words. You can see other players' words only after you've
       // finished your own round, or once the game is over.
       match /plays/{uid} {
@@ -359,12 +365,14 @@ service cloud.firestore {
       }
 
       // Category Dash: each player's 👎 votes on other players' answers.
-      // Readable and writable once your own round is in, or the game is over.
+      // Readable once your own round is in, or the game is over. Writable from then
+      // until an hour after the game closes.
       match /votes/{uid} {
         allow read: if isMember() && (mySubmitted() || gameOver());
         allow write: if isMember()
           && uid == request.auth.uid
           && (mySubmitted() || gameOver())
+          && challengesOpen()
           && request.resource.data.keys().hasOnly(['rejects'])
           && request.resource.data.rejects is map
           && request.resource.data.rejects.size() <= 200;

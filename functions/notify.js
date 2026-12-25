@@ -1,4 +1,5 @@
 // Pure helpers for "your turn" notifications (no Firebase imports, so they can be unit tested).
+import { CHALLENGE_MS } from './shared/dash.js';
 
 export const GAME_NAMES = {
   letterGrid: 'Letter Grid',
@@ -114,15 +115,21 @@ export function byPrefs(tokens, prefsByUid, kind) {
   return tokens.filter((t) => wants(prefsByUid[t.uid], kind));
 }
 
-/** Push for everyone who played a take-turns game once it closes. Null when fewer than 2 played. */
-export function resultsMessage(gameId, game) {
+/**
+ * Push for everyone who played a take-turns game once it closes. Null when fewer than 2 played.
+ * Category Dash also says how long is left to challenge answers (needs game.endsAtMs and now).
+ */
+export function resultsMessage(gameId, game, now) {
   if (game.mode !== 'turns') return null;
   const players = Object.keys(game.players || {});
   if (players.length < 2) return null;
   const name = GAME_NAMES[game.type] ?? 'a game';
+  const minutesLeft = game.type === 'categoryDash' && game.endsAtMs ? Math.floor((game.endsAtMs + CHALLENGE_MS - now) / 60_000) : 0;
   return {
     title: `Results are in: ${name}`,
-    body: `${game.createdByName || 'Someone'}'s game is over. See who won.`,
+    body: minutesLeft >= 5
+      ? `See an answer that doesn't fit? You have ${minutesLeft} minutes to challenge it.`
+      : `${game.createdByName || 'Someone'}'s game is over. See who won.`,
     link: `/#/game/${gameId}`,
     tag: `${gameId}-results`,
     uids: players,
