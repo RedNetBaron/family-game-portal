@@ -1255,3 +1255,15 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
   .lg-head.dated .howto-btn { width: 32px; height: 32px; }
   .lg-head.dated .top-btn { font-size: 0.9rem; }
 }
+
+/* Christmas greeting (once per player) */
+.sheet.christmas {
+  gap: 0.8rem; padding: 1.4rem 1.2rem 1.2rem; border: 2px solid var(--gold);
+  background: radial-gradient(circle at 50% 0%, #1f6b3f 0%, #12402a 45%, #3d1016 100%);
+  animation: pop-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.christmas-tree { font-size: 5rem; line-height: 1; }
+.sheet.christmas h3 { margin: 0; color: var(--gold); font-size: 1.7rem; line-height: 1.2; overflow-wrap: anywhere; }
+.sheet.christmas p { font-size: 1.1rem; }
+.sheet.christmas .christmas-gifts { font-size: 1.6rem; }
+@media (prefers-reduced-motion: reduce) { .sheet.christmas { animation: none; } }
