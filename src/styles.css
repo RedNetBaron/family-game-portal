@@ -1233,3 +1233,16 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
 .ps-games .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
 .ps-note { font-size: 0.8rem; }
 .tap-hint { margin: 0.5rem 0 0; font-size: 0.8rem; }
+
+/* 🏆 Top 5 this month, left of the ? on a game's header */
+.top-btn { font-size: 1rem; display: grid; place-items: center; }
+.lg-head .top-btn + .howto-btn { margin-left: -0.15rem; }
+.sheet.top-players .lg-standings { margin: 0.2rem 0; }
+.sheet.top-players a { color: var(--gold); }
+/* Daily headers also carry a date badge: on phones, drop the header picture so the name has room for 🏆 and ?. */
+@media (max-width: 480px) {
+  .lg-head.dated { gap: 0.4rem; }
+  .lg-head.dated .with-icon img { display: none; }
+  .lg-head.dated .howto-btn { width: 32px; height: 32px; }
+  .lg-head.dated .top-btn { font-size: 0.9rem; }
+}

@@ -1,3 +1,4 @@
+import { HowToLink } from '../../components/HowToPlay';
 import { useState } from 'react';
 import type { Member } from '../../lib/useMember';
 import type { Mode } from '../common/api';
@@ -30,6 +31,7 @@ export function MemoryPokerSetup({ member }: { member: Member }) {
       <header className="lg-head">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/memory-poker.png" alt="" width="40" height="40" />Memory Poker</h2>
+        <HowToLink game="memory-poker" />
       </header>
 
       <DailyLink game="dailyPoker" />
