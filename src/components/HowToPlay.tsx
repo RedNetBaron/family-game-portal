@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { BaseGame } from '../games/common/api';
 import { useGame } from '../games/common/Phases';
 import { markSeen, seen } from '../lib/prefs';
+import { TopPlayersButton } from './TopPlayers';
 
 type HowTo = { name: string; icon: string; steps: string[] };
 
@@ -130,7 +131,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'You get one letter and a list of categories, like "A fruit" or "Something in a kitchen".',
       'Type an answer for each category that starts with that letter before time runs out.',
       'Answers nobody else gave score a point. Extra words that start with the letter score extra.',
-      "After the round, the family can vote out answers that don't fit.",
+      "See an answer that doesn't fit? Tap 👎 Challenge on the results page. If more than half of the other players agree, it scores 0. You have until 1 hour after the game closes.",
     ],
   },
   'word-ladder': {
@@ -210,13 +211,16 @@ const TYPE_KEYS: Record<string, string> = {
 
 const OPEN_EVENT = 'openhowto';
 
-/** "How to play" button for a game's header. */
+/** A game header's buttons: 🏆 top 5 this month, then the "How to play" ?. */
 export function HowToLink({ game }: { game: string }) {
   if (!HOW_TO[game]) return null;
   return (
-    <button type="button" className="howto-btn" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: game }))} aria-label="How to play">
+    <>
+      <TopPlayersButton game={game} />
+      <button type="button" className="howto-btn" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: game }))} aria-label="How to play">
       ?
-    </button>
+      </button>
+    </>
   );
 }
 

@@ -64,7 +64,7 @@ export function listNames(names: string[]) {
 const COLORS = ['#f5b544', '#e2672a', '#ffd88a', '#fff3dc', '#c94f1c'];
 
 /** Full-screen confetti that falls for a few seconds and then clears itself. */
-export function Confetti() {
+export function Confetti({ colors = COLORS }: { colors?: string[] }) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   useEffect(() => {
     if (!canvas) return;
@@ -85,7 +85,7 @@ export function Confetti() {
       r: Math.random() * Math.PI,
       vr: (Math.random() - 0.5) * 0.3,
       size: 6 + Math.random() * 6,
-      color: COLORS[i % COLORS.length],
+      color: colors[i % colors.length],
     }));
     let frame = 0;
     let raf = 0;
@@ -110,6 +110,6 @@ export function Confetti() {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [canvas]);
+  }, [canvas, colors]);
   return <canvas ref={setCanvas} className="confetti" aria-hidden="true" />;
 }

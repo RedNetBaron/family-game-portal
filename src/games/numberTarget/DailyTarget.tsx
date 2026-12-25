@@ -148,7 +148,7 @@ export function DailyTarget({ member }: { member: Member }) {
 
   return (
     <section className="lg">
-      <header className="lg-head">
+      <header className="lg-head dated">
         <a href="#/games" className="link">‹ Games</a>
         <h2 className="with-icon"><img src="/icons/daily-target.png" alt="" width="40" height="40" />Daily Target</h2>
         <HowToLink game="daily-target" />

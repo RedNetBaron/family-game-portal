@@ -320,7 +320,11 @@ a.menu-item:active { background: var(--surface-2); }
 .cd-result-head h3 { margin: 0; }
 .cd-cat h4 { margin: 0 0 0.5rem; color: var(--gold); font-size: 1rem; }
 .cd-cat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
-.cd-answer { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto auto; align-items: center; gap: 0.5rem; min-height: 36px; }
+.cd-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; min-height: 36px; }
+/* Name above the answer, so long answers still fit beside the Challenge button. */
+.cd-answer .who, .cd-answer .ans { grid-column: 1; margin-left: 0; padding-left: 0; }
+.cd-answer .pts { grid-column: 2; grid-row: 1 / span 2; }
+.cd-answer .vote { grid-column: 3; grid-row: 1 / span 2; }
 .cd-answer .who { color: var(--muted); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cd-answer .ans { overflow-wrap: anywhere; }
 .cd-answer .pts { font-size: 0.8rem; color: var(--gold); white-space: nowrap; }
@@ -332,6 +336,11 @@ a.menu-item:active { background: var(--surface-2); }
   min-height: 32px; font-size: 0.85rem; color: var(--text);
 }
 .vote.on { border-color: var(--danger); background: #3a1a14; }
+
+.cd-challenge { border: 1px solid var(--orange); background: linear-gradient(180deg, #3a2010, var(--surface)); }
+.cd-challenge strong { color: var(--gold); font-size: 1.05rem; }
+.cd-challenge p { margin: 0.4rem 0 0; }
+.cd-challenge .cd-challenge-time { font-weight: 700; }
 
 /* Family Trivia */
 .tq { display: grid; gap: 0.8rem; }
@@ -1212,3 +1221,49 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
 }
 .invite-banner .invite-text { flex: 1 1 100%; }
 .invite-banner .primary { text-decoration: none; display: inline-block; }
+/* Scoreboard: tap a player's name for their stats */
+.lg-standings .who-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lg-standings .who-btn:active { color: var(--gold); }
+.sheet.player-stats { text-align: left; gap: 0.6rem; }
+.sheet.player-stats h3 { margin: 0; color: var(--gold); font-size: 1.4rem; display: grid; line-height: 1.15; padding-right: 2rem; }
+.sheet.player-stats h3 small { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.sheet.player-stats h4 { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.ps-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ps-badge { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.65rem; font-size: 0.85rem; font-weight: 700; }
+.ps-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.ps-tile { background: var(--surface-2); border-radius: 12px; padding: 0.55rem 0.2rem; display: grid; text-align: center; }
+.ps-tile b { font-size: 1.35rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.ps-tile small { color: var(--muted); font-size: 0.75rem; }
+.ps-games { list-style: none; margin: 0; padding: 0; }
+.ps-games li { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.ps-games li:last-child { border-bottom: 0; }
+.ps-game { flex: 1; display: grid; font-weight: 700; }
+.ps-game small { font-weight: 400; }
+.ps-games .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ps-note { font-size: 0.8rem; }
+.tap-hint { margin: 0.5rem 0 0; font-size: 0.8rem; }
+
+/* 🏆 Top 5 this month, left of the ? on a game's header */
+.top-btn { font-size: 1rem; display: grid; place-items: center; }
+.lg-head .top-btn + .howto-btn { margin-left: -0.15rem; }
+.sheet.top-players .lg-standings { margin: 0.2rem 0; }
+.sheet.top-players a { color: var(--gold); }
+/* Daily headers also carry a date badge: on phones, drop the header picture so the name has room for 🏆 and ?. */
+@media (max-width: 480px) {
+  .lg-head.dated { gap: 0.4rem; }
+  .lg-head.dated .with-icon img { display: none; }
+  .lg-head.dated .howto-btn { width: 32px; height: 32px; }
+  .lg-head.dated .top-btn { font-size: 0.9rem; }
+}
+
+/* Christmas greeting (once per player) */
+.sheet.christmas {
+  gap: 0.8rem; padding: 1.4rem 1.2rem 1.2rem; border: 2px solid var(--gold);
+  background: radial-gradient(circle at 50% 0%, #1f6b3f 0%, #12402a 45%, #3d1016 100%);
+  animation: pop-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.christmas-tree { font-size: 5rem; line-height: 1; }
+.sheet.christmas h3 { margin: 0; color: var(--gold); font-size: 1.7rem; line-height: 1.2; overflow-wrap: anywhere; }
+.sheet.christmas p { font-size: 1.1rem; }
+.sheet.christmas .christmas-gifts { font-size: 1.6rem; }
+@media (prefers-reduced-motion: reduce) { .sheet.christmas { animation: none; } }

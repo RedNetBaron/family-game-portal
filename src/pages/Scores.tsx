@@ -20,8 +20,9 @@ import { useNow } from '../lib/useNow';
 import { FamilyStandings } from './Families';
 import { useFamilyStreaks } from '../lib/streak';
 import { Loading } from '../components/Loading';
+import { PlayerStats } from './PlayerStats';
 
-type Champion = { month: string; uid: string; name: string; points: number; family?: { name: string; avg: number } | null };
+export type Champion = { month: string; uid: string; name: string; points: number; family?: { name: string; avg: number } | null };
 
 const BOARDS = [
   { id: 'overall', label: 'Overall' },
@@ -49,7 +50,7 @@ const BOARDS = [
 /** Games no longer on the Games tab: their board shows only in months that have their scores. */
 const RETIRED: string[] = [];
 
-function useMonthData(month: string) {
+export function useMonthData(month: string) {
   const [results, setResults] = useState<GameResult[] | null>(null);
   const [daily, setDaily] = useState<DailyScore[] | null>(null);
   useEffect(() => {
@@ -80,6 +81,7 @@ export function Scores({ member }: { member: Member }) {
   const [month, setMonth] = useState(thisMonth);
   const [board, setBoard] = useState('overall');
   const [showFilters, setShowFilters] = useState(false);
+  const [player, setPlayer] = useState<{ uid: string; name: string } | null>(null);
   const { results, daily } = useMonthData(month);
   const champions = useChampions();
   const lastChamp = champions.find((c) => c.month === previousMonth(thisMonth));
@@ -134,7 +136,9 @@ export function Scores({ member }: { member: Member }) {
               <li key={r.uid} className={r.uid === member.uid ? 'me' : ''}>
                 <span className="place">{r.place === 1 && r.points > 0 ? '🥇' : r.place === 2 ? '🥈' : r.place === 3 ? '🥉' : `${r.place}.`}</span>
                 <span className="who">
-                  {r.name}
+                  <button className="who-btn" onClick={() => setPlayer({ uid: r.uid, name: r.name })} aria-label={`${r.name}: see game stats`}>
+                    {r.name}
+                  </button>
                   {lastChamp?.uid === r.uid ? ' 🏆' : ''}{' '}
                   <small className="hint">
                     {r.games} {DAILY_GAMES.includes(board) ? (r.games === 1 ? 'day' : 'days') : r.games === 1 ? 'game' : 'games'}
@@ -146,6 +150,7 @@ export function Scores({ member }: { member: Member }) {
             ))}
           </ol>
         )}
+        {rows && rows.length > 0 && <p className="hint tap-hint">Tap a name to see that player's game stats.</p>}
       </div>
 
       {showFilters && (
@@ -157,6 +162,20 @@ export function Scores({ member }: { member: Member }) {
           board={board}
           setBoard={setBoard}
           onClose={() => setShowFilters(false)}
+        />
+      )}
+
+      {player && (
+        <PlayerStats
+          uid={player.uid}
+          name={player.name}
+          isMe={player.uid === member.uid}
+          months={[thisMonth, previousMonth(thisMonth)]}
+          startMonth={month}
+          boards={boards}
+          champions={champions}
+          streak={streaks.find((s) => s.uid === player.uid)?.days ?? 0}
+          onClose={() => setPlayer(null)}
         />
       )}
 

@@ -135,7 +135,7 @@ export function DailyLadder({ member }: { member: Member }) {
 
   return (
     <section className="lg">
-      <header className="lg-head">
+      <header className="lg-head dated">
         <a href="#/games/word-ladder" className="link">‹ Word Ladder</a>
         <h2 className="with-icon"><img src="/icons/daily-ladder.png" alt="" width="40" height="40" />Daily Ladder</h2>
         <HowToLink game="daily-ladder" />

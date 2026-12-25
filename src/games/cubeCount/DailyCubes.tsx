@@ -139,7 +139,7 @@ export function DailyCubes({ member }: { member: Member }) {
 
   return (
     <section className="lg cc-page">
-      <header className="lg-head">
+      <header className="lg-head dated">
         <a href="#/games/cube-count" className="link" aria-label="Back to Cube Count">‹ Cubes</a>
         <h2 className="with-icon"><img src="/icons/daily-cubes.png" alt="" width="40" height="40" />Daily Cubes</h2>
         <HowToLink game="daily-cubes" />
