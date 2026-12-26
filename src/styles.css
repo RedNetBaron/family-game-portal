@@ -1267,3 +1267,18 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
 .sheet.christmas p { font-size: 1.1rem; }
 .sheet.christmas .christmas-gifts { font-size: 1.6rem; }
 @media (prefers-reduced-motion: reduce) { .sheet.christmas { animation: none; } }
+
+/* Daily Winner pop-up (only the winner sees it) */
+.sheet.daily-winner {
+  gap: 0.7rem; padding: 1.4rem 1.2rem 1.2rem; border: 2px solid var(--gold);
+  background: radial-gradient(circle at 50% 0%, rgba(245, 181, 68, 0.32), rgba(226, 103, 42, 0.12) 50%, transparent 75%), var(--surface);
+  box-shadow: 0 0 40px rgba(245, 181, 68, 0.3);
+  animation: pop-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.daily-winner-trophy { font-size: 5rem; line-height: 1; animation: trophy-bounce 1.2s ease-in-out 0.4s 2; }
+.sheet.daily-winner .daily-winner-kicker { color: var(--muted); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.sheet.daily-winner h3 { margin: 0; color: var(--gold); font-size: 1.6rem; line-height: 1.2; overflow-wrap: anywhere; }
+.daily-winner-games { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+.daily-winner-games li { display: flex; justify-content: space-between; background: var(--surface-2); border-radius: 10px; padding: 0.45rem 0.8rem; }
+.daily-winner-games strong { color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .sheet.daily-winner, .daily-winner-trophy { animation: none; } }

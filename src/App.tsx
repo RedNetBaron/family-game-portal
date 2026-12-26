@@ -36,6 +36,7 @@ import { ConnectionBanner } from './components/ConnectionBanner';
 import { HowToPlayHost } from './components/HowToPlay';
 import { InstallTip } from './components/InstallTip';
 import { ChristmasPopup, christmasDue } from './components/ChristmasPopup';
+import { DailyWinnerPopup, useMyDailyWin } from './components/DailyWinnerPopup';
 import { WhatsNewPopup } from './components/WhatsNewPopup';
 import { Loading } from './components/Loading';
 
@@ -71,6 +72,7 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
   const waiting = useWaiting(member.uid);
   const [logoOpen, setLogoOpen] = useState(false);
   const [christmas, setChristmas] = useState(() => christmasDue(member.uid));
+  const { win, ready: winReady, dismiss: dismissWin } = useMyDailyWin(member.uid);
   const gameId = hash.match(/^#\/game\/([A-Za-z0-9]+)$/)?.[1] ?? null;
   const tab = gameId || hash.startsWith('#/games') ? 'games' : hash.startsWith('#/scores') ? 'scores' : 'chat';
 
@@ -144,12 +146,14 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
       {logoOpen && <LogoSheet member={member} onClose={() => setLogoOpen(false)} />}
       <HowToPlayHost hash={hash} uid={member.uid} />
       {!gameId && !hash.startsWith('#/games/') && <InstallTip />}
-      {/* The Christmas greeting goes first; What's new follows once it is closed. */}
+      {/* One at a time: the Christmas greeting, then your Daily Winner pop-up, then What's new. */}
       {!gameId && !hash.startsWith('#/games/') &&
         (christmas ? (
           <ChristmasPopup uid={member.uid} name={member.name} onClose={() => setChristmas(false)} />
+        ) : win ? (
+          <DailyWinnerPopup key={win.day} win={win} uid={member.uid} name={member.name} onClose={dismissWin} />
         ) : (
-          <WhatsNewPopup />
+          winReady && <WhatsNewPopup />
         ))}
       <nav className="tabs">
         <a className={tab === 'chat' ? 'active' : ''} href="#/chat">
