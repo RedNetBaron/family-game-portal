@@ -589,3 +589,16 @@ export const passwordHelp = onCall(async (req) => {
   }
   throw new HttpsError('invalid-argument', 'Unknown action.');
 });
+
+// Daily Winner (see daily-winner.js). Kept in one block (import included) so other changes to this file merge cleanly.
+import { postDailyWinner } from './daily-winner.js';
+
+/**
+ * 12:15 AM Central: yesterday's Daily Winner. Late enough that a puzzle started just before
+ * midnight has run out of time, early enough to be there when the winner wakes up. No push.
+ */
+export const dailyWinner = onSchedule({ schedule: '15 0 * * *', timeZone: 'America/Chicago', retryCount: 3 }, async () => {
+  const day = previousDay(familyDay(Date.now()));
+  const r = await postDailyWinner(db, FieldValue, day);
+  console.log(`daily winner ${day}: ${r ? `${r.winners.map((w) => w.uid).join(', ')} (${r.points})` : 'nothing to post'}`);
+});

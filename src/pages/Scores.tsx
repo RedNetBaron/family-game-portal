@@ -223,6 +223,7 @@ export function Scores({ member }: { member: Member }) {
           <li>Only your best {DAILY_GAME_CAP} games each day count, so more games don't automatically win.</li>
           <li>Daily Word: solved in 1–2 guesses = 5, 3 = 4, 4 = 3, 5–6 = 2, not solved = 1.</li>
           <li>Daily Target: exact = 5, within 5 = 4, within 10 = 3, within 25 = 2, anything else = 1.</li>
+          <li>Daily Winner: the most points across the day's three Dailies, added together. Ties share the win. It's posted in Chat just after midnight Central and doesn't add extra points.</li>
           <li>Family standings: a family's score is the average Overall points of its members who played that month. Members who didn't play aren't counted, so bigger families don't get an edge.</li>
           <li>Points reset each month. The top player is crowned champion on the 1st.</li>
         </ul>
