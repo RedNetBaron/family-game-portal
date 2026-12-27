@@ -6,10 +6,10 @@
 export const DAILY_WEEK = [
   ['dailyWord', 'dailyLadder', 'dailyCrossword'],
   ['dailyTarget', 'dailyTrivia', 'dailyDash'],
-  ['dailyWord', 'dailyCrossword', 'dailySprint'],
+  ['dailyLetterGrid', 'dailyCrossword', 'dailySprint'],
   ['dailyLadder', 'dailyTarget', 'dailyPoker'],
   ['dailyCrossword', 'dailyCubes', 'dailyTrivia'],
-  ['dailyWord', 'dailyLadder', 'dailyDash'],
+  ['dailyWord', 'dailyLetterGrid', 'dailyDash'],
   ['dailySprint', 'dailyCubes', 'dailyPoker'],
 ];
 
@@ -25,20 +25,21 @@ export const ANYTIME_GAMES = [
   'numberTarget',
   'memoryPoker',
   'cubeCount',
+  'lightTrail',
 ];
 
 /**
  * The 6 games on the Games tab each weekday: never a game whose Daily is on today
- * (Daily Target goes with Number Target). Letter Grid has no Daily, so it shows every day.
+ * (Daily Target goes with Number Target).
  */
 export const GAMES_WEEK = [
-  ['letterGrid', 'categoryDash', 'trivia', 'numberTarget', 'memoryPoker', 'cubeCount'],
+  ['letterGrid', 'categoryDash', 'trivia', 'lightTrail', 'memoryPoker', 'cubeCount'],
   ['wordGuess', 'miniCrossword', 'letterGrid', 'wordLadder', 'mathSprint', 'cubeCount'],
-  ['letterGrid', 'categoryDash', 'wordLadder', 'trivia', 'numberTarget', 'memoryPoker'],
-  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'trivia', 'cubeCount'],
+  ['wordGuess', 'categoryDash', 'wordLadder', 'trivia', 'numberTarget', 'memoryPoker'],
+  ['wordGuess', 'miniCrossword', 'letterGrid', 'lightTrail', 'trivia', 'cubeCount'],
   ['wordGuess', 'letterGrid', 'wordLadder', 'mathSprint', 'numberTarget', 'memoryPoker'],
-  ['miniCrossword', 'letterGrid', 'mathSprint', 'numberTarget', 'memoryPoker', 'cubeCount'],
-  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'trivia', 'numberTarget'],
+  ['miniCrossword', 'wordLadder', 'mathSprint', 'numberTarget', 'memoryPoker', 'cubeCount'],
+  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'lightTrail', 'numberTarget'],
 ];
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

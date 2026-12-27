@@ -1,7 +1,8 @@
-// The Dailies added in Dec 2026 (Daily Crossword, Trivia, Sprint, Poker, Dash): timings and points.
+// The Dailies added in Dec 2026 (Daily Crossword, Trivia, Sprint, Poker, Dash, Letter Grid): timings and points.
 // Every Daily scores 1 to 5 points, with 1 just for playing. Shared by the website and the server.
 
 import { bestHand, handFor } from './poker.js';
+import { MIN_WORD, wordPoints } from './letter-grid.js';
 import { normalize, startsWithLetter } from './dash.js';
 
 export const TRIVIA_COUNT = 5;
@@ -13,6 +14,8 @@ export const POKER_LOOK = 30;
 export const POKER_PICK = 30;
 export const DASH_COUNT = 5;
 export const DASH_SECONDS = 120;
+export const GRID_SIZE = 5;
+export const GRID_SECONDS = 180;
 
 /** Per Daily: id prefix for dailyPlays/dailyScores docs, time limit and grace, all in seconds. */
 export const NEW_DAILIES = {
@@ -21,6 +24,7 @@ export const NEW_DAILIES = {
   dailySprint: { prefix: 'ms', seconds: SPRINT_SECONDS, grace: 10, name: 'Daily Sprint', href: '#/games/daily-sprint' },
   dailyPoker: { prefix: 'mp', seconds: POKER_LOOK + POKER_PICK, grace: 15, name: 'Daily Poker', href: '#/games/daily-poker' },
   dailyDash: { prefix: 'cd', seconds: DASH_SECONDS, grace: 15, name: 'Daily Dash', href: '#/games/daily-dash' },
+  dailyLetterGrid: { prefix: 'lg', seconds: GRID_SECONDS, grace: 15, name: 'Daily Letter Grid', href: '#/games/daily-letter-grid' },
 };
 
 /** Daily Trivia: 1 point per right answer, at least 1 for playing. */
@@ -66,4 +70,19 @@ export function dashMarks(letter, answers) {
 
 export function dailyDashPoints(marks) {
   return Math.max(1, marks.filter(Boolean).length);
+}
+
+/** Daily Letter Grid boards all have about this many words in them, so no day is much harder than another. */
+export const GRID_WORDS = [110, 220];
+
+/** Daily Letter Grid: the words that count (on the board and in the word list, each once) and what they add up to. */
+export function letterGridResult(possible, words) {
+  const real = new Set(possible);
+  const found = [...new Set((Array.isArray(words) ? words : []).map((w) => String(w).toLowerCase()))].filter((w) => w.length >= MIN_WORD && real.has(w));
+  return { words: found, total: found.reduce((s, w) => s + wordPoints(w), 0) };
+}
+
+/** Daily Letter Grid: words worth 40+ = 5, 25+ = 4, 15+ = 3, 5+ = 2, else 1. */
+export function dailyLetterGridPoints(total) {
+  return total >= 40 ? 5 : total >= 25 ? 4 : total >= 15 ? 3 : total >= 5 ? 2 : 1;
 }

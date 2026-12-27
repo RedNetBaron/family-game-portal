@@ -27,6 +27,7 @@ export type Champion = { month: string; uid: string; name: string; points: numbe
 const BOARDS = [
   { id: 'overall', label: 'Overall' },
   { id: 'dailyWord', label: GAME_LABELS.dailyWord },
+  { id: 'dailyLetterGrid', label: GAME_LABELS.dailyLetterGrid },
   { id: 'letterGrid', label: GAME_LABELS.letterGrid },
   { id: 'categoryDash', label: GAME_LABELS.categoryDash },
   { id: 'trivia', label: GAME_LABELS.trivia },
@@ -41,6 +42,7 @@ const BOARDS = [
   { id: 'cubeCount', label: GAME_LABELS.cubeCount },
   { id: 'dailyCrossword', label: GAME_LABELS.dailyCrossword },
   { id: 'miniCrossword', label: GAME_LABELS.miniCrossword },
+  { id: 'lightTrail', label: GAME_LABELS.lightTrail },
   { id: 'dailyTrivia', label: GAME_LABELS.dailyTrivia },
   { id: 'dailySprint', label: GAME_LABELS.dailySprint },
   { id: 'dailyPoker', label: GAME_LABELS.dailyPoker },
@@ -223,6 +225,7 @@ export function Scores({ member }: { member: Member }) {
           <li>Only your best {DAILY_GAME_CAP} games each day count, so more games don't automatically win.</li>
           <li>Daily Word: solved in 1–2 guesses = 5, 3 = 4, 4 = 3, 5–6 = 2, not solved = 1.</li>
           <li>Daily Target: exact = 5, within 5 = 4, within 10 = 3, within 25 = 2, anything else = 1.</li>
+          <li>Daily Letter Grid: words worth 40 or more = 5, 25 = 4, 15 = 3, 5 = 2, anything less = 1. Words other people found still count.</li>
           <li>Daily Winner: the most points across the day's three Dailies, added together. Ties share the win. It's posted in Chat just after midnight Central, with a pop-up the next day, and doesn't add extra points.</li>
           <li>Family standings: a family's score is the average Overall points of its members who played that month. Members who didn't play aren't counted, so bigger families don't get an edge.</li>
           <li>Points reset each month. The top player is crowned champion on the 1st.</li>

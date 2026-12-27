@@ -12,6 +12,7 @@ export const GAME_NAMES = {
   memoryPoker: 'Memory Poker',
   cubeCount: 'Cube Count',
   miniCrossword: 'Mini Crossword',
+  lightTrail: 'Light Trail',
 };
 
 /** How long before a take-turns game closes we remind people who haven't played. */

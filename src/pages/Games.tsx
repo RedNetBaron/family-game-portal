@@ -23,6 +23,7 @@ const GAMES: Record<string, { name: string; blurb: string; href: string; icon: s
   numberTarget: { name: 'Number Target', blurb: 'Six numbers, one target. Use + − × ÷ to get as close as you can.', href: '#/games/number-target', icon: '/icons/number-target.png' },
   memoryPoker: { name: 'Memory Poker', blurb: 'Memorize 16 cards, then pick 2 face down to make the best poker hand.', href: '#/games/memory-poker', icon: '/icons/memory-poker.png' },
   cubeCount: { name: 'Cube Count', blurb: 'Spin a pile of cubes and guess how many are in it, buried ones too.', href: '#/games/cube-count', icon: '/icons/cube-count.png' },
+  lightTrail: { name: 'Light Trail', blurb: 'Watch the lights, then tap the same trail back. It grows every round.', href: '#/games/light-trail', icon: '/icons/light-trail.png' },
 };
 
 function MenuItem({ name, blurb, href, icon, badge }: { name: string; blurb: string; href: string; icon: string; badge?: string }) {

@@ -24,15 +24,17 @@ export const GAME_LABELS = {
   cubeCount: 'Cube Count',
   dailyCubes: 'Daily Cubes',
   miniCrossword: 'Mini Crossword',
+  lightTrail: 'Light Trail',
   dailyCrossword: 'Daily Crossword',
   dailyTrivia: 'Daily Trivia',
   dailySprint: 'Daily Sprint',
   dailyPoker: 'Daily Poker',
   dailyDash: 'Daily Dash',
+  dailyLetterGrid: 'Daily Letter Grid',
 };
 
 /** Daily puzzles (scored by the server into dailyScores). Docs without a game field are Daily Word. */
-export const DAILY_GAMES = ['dailyWord', 'dailyTarget', 'dailyLadder', 'dailyCubes', 'dailyCrossword', 'dailyTrivia', 'dailySprint', 'dailyPoker', 'dailyDash'];
+export const DAILY_GAMES = ['dailyWord', 'dailyTarget', 'dailyLadder', 'dailyCubes', 'dailyCrossword', 'dailyTrivia', 'dailySprint', 'dailyPoker', 'dailyDash', 'dailyLetterGrid'];
 export const dailyGameOf = (d) => d.game || 'dailyWord';
 
 /** 'YYYY-MM-DD' in the family's time zone. */

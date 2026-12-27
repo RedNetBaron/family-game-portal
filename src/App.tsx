@@ -22,6 +22,7 @@ import { NumberTargetSetup } from './games/numberTarget/NumberTargetSetup';
 import { MathSprintSetup } from './games/mathSprint/MathSprintSetup';
 import { WordLadderSetup } from './games/wordLadder/WordLadderSetup';
 import { DailyLadder } from './games/wordLadder/DailyLadder';
+import { LightTrailSetup } from './games/lightTrail/LightTrailSetup';
 import { MemoryPokerSetup } from './games/memoryPoker/MemoryPokerSetup';
 import { CubeCountSetup } from './games/cubeCount/CubeCountSetup';
 import { DailyCubes } from './games/cubeCount/DailyCubes';
@@ -30,6 +31,7 @@ import { DailyCrossword } from './games/miniCrossword/DailyCrossword';
 import { DailyTrivia } from './games/trivia/DailyTrivia';
 import { DailySprint } from './games/mathSprint/DailySprint';
 import { DailyPoker } from './games/memoryPoker/DailyPoker';
+import { DailyLetterGrid } from './games/letterGrid/DailyLetterGrid';
 import { DailyDash } from './games/categoryDash/DailyDash';
 import { Welcome } from './pages/Welcome';
 import { ConnectionBanner } from './components/ConnectionBanner';
@@ -111,6 +113,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <DailyPoker member={member} />
         ) : hash === '#/games/daily-dash' ? (
           <DailyDash member={member} />
+        ) : hash === '#/games/daily-letter-grid' ? (
+          <DailyLetterGrid member={member} />
         ) : tab === 'scores' ? (
           <Scores member={member} />
         ) : hash === '#/games/trivia' ? (
@@ -123,6 +127,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <MathSprintSetup member={member} />
         ) : hash === '#/games/word-ladder' ? (
           <WordLadderSetup member={member} />
+        ) : hash === '#/games/light-trail' ? (
+          <LightTrailSetup member={member} />
         ) : hash === '#/games/memory-poker' ? (
           <MemoryPokerSetup member={member} />
         ) : hash === '#/games/mini-crossword' ? (
