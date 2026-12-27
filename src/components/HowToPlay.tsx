@@ -64,6 +64,16 @@ export const HOW_TO: Record<string, HowTo> = {
       '1 point for each answer that starts with the letter. Everyone sees everyone\u2019s answers afterward.',
     ],
   },
+  'daily-letter-grid': {
+    name: 'Daily Letter Grid',
+    icon: '/icons/daily-letter-grid.png',
+    steps: [
+      'One 5-by-5 board of letters, the same for everyone in the family. You have 3 minutes and one try.',
+      'Slide your finger across letters that touch (sideways, up and down, or diagonally) to spell a word, then let go. You can also type words.',
+      'Longer words are worth more: 3 to 4 letters = 1, 5 = 2, 6 = 3, 7 = 5, 8 or more = 11. Words other people found still count.',
+      'Words worth 40 or more = 5 points, 25 = 4, 15 = 3, 5 = 2, and 1 point for playing.',
+    ],
+  },
   'daily-word': {
     name: 'Daily Word',
     icon: '/icons/daily-word.png',
@@ -71,7 +81,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Guess the mystery 5-letter word in 6 tries. Everyone in the family gets the same word each day.',
       'Type a real word and tap Enter. Tap any box to put a letter there.',
       'Orange means the letter is in the right spot. Gold means it is in the word, but somewhere else. Gray means it is not in the word.',
-      'Fewer guesses score more points. Daily Word is on Sundays, Tuesdays and Fridays, with a new word at midnight Central.',
+      'Fewer guesses score more points. Daily Word is on Sundays and Fridays, with a new word at midnight Central.',
     ],
   },
   'daily-target': {

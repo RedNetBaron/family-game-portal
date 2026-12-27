@@ -120,7 +120,7 @@ test('weekly schedule: 3 Dailies and 6 games a day, Sunday as Brian set it', asy
   const { DAILY_GAMES } = await import('./shared/scoring.js');
   assert.deepEqual(S.dailiesFor('2026-12-06'), ['dailyWord', 'dailyLadder', 'dailyCrossword']); // a Sunday
   assert.equal(S.weekday('2026-12-07'), 1);
-  const matching = { dailyWord: 'wordGuess', dailyLadder: 'wordLadder', dailyCrossword: 'miniCrossword', dailyTrivia: 'trivia', dailyDash: 'categoryDash', dailySprint: 'mathSprint', dailyPoker: 'memoryPoker', dailyCubes: 'cubeCount', dailyTarget: 'numberTarget' };
+  const matching = { dailyWord: 'wordGuess', dailyLadder: 'wordLadder', dailyCrossword: 'miniCrossword', dailyTrivia: 'trivia', dailyDash: 'categoryDash', dailySprint: 'mathSprint', dailyPoker: 'memoryPoker', dailyCubes: 'cubeCount', dailyTarget: 'numberTarget', dailyLetterGrid: 'letterGrid' };
   const counts = {};
   S.DAILY_WEEK.forEach((dailies, w) => {
     assert.equal(new Set(dailies).size, 3);
@@ -133,7 +133,9 @@ test('weekly schedule: 3 Dailies and 6 games a day, Sunday as Brian set it', asy
       counts[d] = (counts[d] || 0) + 1;
     });
   });
-  assert.equal(Object.keys(counts).length, 9);
+  assert.equal(Object.keys(counts).length, 10);
+  assert.deepEqual(S.dailiesFor('2026-12-29'), ['dailyLetterGrid', 'dailyCrossword', 'dailySprint']); // a Tuesday
+  assert.deepEqual(S.dailiesFor('2027-01-01'), ['dailyWord', 'dailyLetterGrid', 'dailyDash']); // a Friday
   // Every anytime game is on the Games tab at least 3 days a week.
   S.ANYTIME_GAMES.forEach((g) => assert.ok(S.GAMES_WEEK.filter((d) => d.includes(g)).length >= 3, g));
   Object.values(counts).forEach((n) => assert.ok(n === 2 || n === 3));
@@ -207,4 +209,23 @@ test('new Dailies: points stay between 1 and 5', async () => {
   assert.equal(best.points, 5);
   assert.equal(D.dailyPokerResult(cards, community, [0]).points, 1);
   assert.ok(D.dailyPokerResult(cards, community, [2, 3]).points <= 2);
+});
+
+test('daily letter grid: fair boards, and only real words on the board count', async () => {
+  const D = await import('./shared/dailies.js');
+  const { findPath } = await import('./shared/letter-grid.js');
+  const { makeLetterGrid } = await import('./daily-puzzles.js');
+  const { grid, possible } = makeLetterGrid();
+  assert.equal(grid.length, 25);
+  assert.ok(possible.length >= D.GRID_WORDS[0] && possible.length <= D.GRID_WORDS[1]);
+  possible.forEach((w) => assert.ok(findPath(grid, w), w));
+  // Repeats, made-up words and junk score nothing.
+  assert.deepEqual(D.letterGridResult(['crates', 'cat'], ['cat', 'CAT', 'zzz', 'crates', 7]), { words: ['cat', 'crates'], total: 4 });
+  assert.deepEqual(D.letterGridResult(['cat'], undefined), { words: [], total: 0 });
+  assert.deepEqual([0, 4, 5, 15, 25, 39, 40].map(D.dailyLetterGridPoints), [1, 1, 2, 3, 4, 4, 5]);
+});
+
+test('the server and the website use the same Letter Grid word list', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.ok(readFileSync(new URL('./shared/words.txt', import.meta.url)).equals(readFileSync(new URL('../public/words.txt', import.meta.url))));
 });

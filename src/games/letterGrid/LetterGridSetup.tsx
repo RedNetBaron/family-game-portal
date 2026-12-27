@@ -3,6 +3,7 @@ import type { Member } from '../../lib/useMember';
 import { ModeButtons, RecentGames, TimerChoice } from '../common/Phases';
 import { createGame, type Game, type Mode } from './api';
 import { DEFAULT_SIZE, formatDuration, SIZES, TIMER_PRESETS } from './logic';
+import { DailyLink } from '../../components/DailyLink';
 import { HowToLink } from '../../components/HowToPlay';
 
 export function LetterGridSetup({ member }: { member: Member }) {
@@ -33,6 +34,7 @@ export function LetterGridSetup({ member }: { member: Member }) {
         <h2 className="with-icon"><img src="/icons/letter-grid.png" alt="" width="40" height="40" />Letter Grid</h2>
         <HowToLink game="letter-grid" />
       </header>
+      <DailyLink game="dailyLetterGrid" />
       <article className="card game">
         <h3>New game</h3>
         <p>Find words in a grid of letters before time runs out. Longer words score more, and words someone else also found don't count.</p>

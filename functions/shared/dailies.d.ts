@@ -15,3 +15,8 @@ export function dailyPokerResult(cards: string[], community: string[], picks: nu
 };
 export function dashMarks(letter: string, answers: string[]): boolean[];
 export function dailyDashPoints(marks: boolean[]): number;
+export const GRID_SIZE: number;
+export const GRID_SECONDS: number;
+export const GRID_WORDS: [number, number];
+export function letterGridResult(possible: string[], words: unknown): { words: string[]; total: number };
+export function dailyLetterGridPoints(total: number): number;

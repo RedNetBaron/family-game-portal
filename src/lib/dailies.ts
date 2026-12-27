@@ -14,6 +14,7 @@ export const DAILIES: Record<string, DailyInfo> = {
   dailyTarget: { name: 'Daily Target', prefix: 'dt', href: '#/games/daily-target', icon: '/icons/daily-target.png', blurb: 'One number puzzle for the whole family. Two minutes.' },
   dailyTrivia: { name: 'Daily Trivia', prefix: 'tq', href: '#/games/daily-trivia', icon: '/icons/daily-trivia.png', blurb: 'Five trivia questions for the whole family. 20 seconds each.' },
   dailyDash: { name: 'Daily Dash', prefix: 'cd', href: '#/games/daily-dash', icon: '/icons/daily-dash.png', blurb: 'One letter, five categories. Two minutes.' },
+  dailyLetterGrid: { name: 'Daily Letter Grid', prefix: 'lg', href: '#/games/daily-letter-grid', icon: '/icons/daily-letter-grid.png', blurb: 'One board of letters for the whole family. Three minutes.' },
   dailySprint: { name: 'Daily Sprint', prefix: 'ms', href: '#/games/daily-sprint', icon: '/icons/daily-sprint.png', blurb: 'One minute of math, same problems for everyone.' },
   dailyPoker: { name: 'Daily Poker', prefix: 'mp', href: '#/games/daily-poker', icon: '/icons/daily-poker.png', blurb: 'Same 16 cards for everyone. Find the best hand.' },
   dailyCubes: { name: 'Daily Cubes', prefix: 'cc', href: '#/games/daily-cubes', icon: '/icons/daily-cubes.png', blurb: 'One pile of cubes for the whole family. One guess, 60 seconds.' },

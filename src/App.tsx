@@ -30,6 +30,7 @@ import { DailyCrossword } from './games/miniCrossword/DailyCrossword';
 import { DailyTrivia } from './games/trivia/DailyTrivia';
 import { DailySprint } from './games/mathSprint/DailySprint';
 import { DailyPoker } from './games/memoryPoker/DailyPoker';
+import { DailyLetterGrid } from './games/letterGrid/DailyLetterGrid';
 import { DailyDash } from './games/categoryDash/DailyDash';
 import { Welcome } from './pages/Welcome';
 import { ConnectionBanner } from './components/ConnectionBanner';
@@ -111,6 +112,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <DailyPoker member={member} />
         ) : hash === '#/games/daily-dash' ? (
           <DailyDash member={member} />
+        ) : hash === '#/games/daily-letter-grid' ? (
+          <DailyLetterGrid member={member} />
         ) : tab === 'scores' ? (
           <Scores member={member} />
         ) : hash === '#/games/trivia' ? (

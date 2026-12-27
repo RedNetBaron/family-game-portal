@@ -1,12 +1,14 @@
-// Server side of the Dailies added in Dec 2026 (Crossword, Trivia, Sprint, Poker, Dash).
+// Server side of the Dailies added in Dec 2026 (Crossword, Trivia, Sprint, Poker, Dash, Letter Grid).
 // One callable, dailyPuzzle, with { game, action }. Each Daily's puzzle is picked the first
 // time anyone starts it that day and kept in dailySecrets (never readable by the app).
 
 import { HttpsError } from 'firebase-functions/v2/https';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { blankGrid, cleanFill, dailyCrosswordPoints, isSolved, layout, makeCrossword, rightWords, wordIndex } from './shared/crossword.js';
-import { DASH_COUNT, NEW_DAILIES, SPRINT_LEVEL, TRIVIA_COUNT, dailyDashPoints, dailyPokerResult, dailySprintPoints, dailyTriviaPoints, dashMarks } from './shared/dailies.js';
+import { DASH_COUNT, GRID_SIZE, GRID_WORDS, NEW_DAILIES, SPRINT_LEVEL, TRIVIA_COUNT, dailyDashPoints, dailyLetterGridPoints, dailyPokerResult, dailySprintPoints, dailyTriviaPoints, dashMarks, letterGridResult } from './shared/dailies.js';
 import { pickCategories, pickLetter } from './shared/dash-categories.js';
+import { makeGrid, wordsOnGrid } from './shared/letter-grid.js';
 import { deal } from './shared/poker.js';
 import { isDailyOn, nextDailyDay } from './shared/schedule.js';
 import { familyDay, previousDay } from './shared/scoring.js';
@@ -18,6 +20,18 @@ import { CATEGORIES } from './shared/trivia-questions.js';
 const require = createRequire(import.meta.url);
 let clueIndex = null;
 const CLUES = () => (clueIndex ??= wordIndex(require('./shared/crossword-clues.json')));
+// The same word list the website uses (public/words.txt); only read when a Letter Grid board is made.
+const WORDS = () => readFileSync(new URL('./shared/words.txt', import.meta.url), 'utf8').split('\n').filter(Boolean);
+
+/** A Daily Letter Grid board with a fair number of words in it. */
+export function makeLetterGrid() {
+  const list = WORDS();
+  for (;;) {
+    const grid = makeGrid(GRID_SIZE);
+    const possible = wordsOnGrid(grid, list);
+    if (possible.length >= GRID_WORDS[0] && possible.length <= GRID_WORDS[1]) return { grid, possible };
+  }
+}
 
 /**
  * Each Daily: make() picks the day's puzzle; view() is what the player gets when they start
@@ -79,6 +93,16 @@ const GAMES = {
       return { play: { answers, marks }, score: { letter: p.letter, categories: p.categories, answers, marks }, solved: marks.every(Boolean) };
     },
     points: (r) => dailyDashPoints(r.score.marks),
+  },
+  dailyLetterGrid: {
+    make: makeLetterGrid,
+    view: (p) => ({ grid: p.grid }),
+    finish: (p, input, late, play) => {
+      // Too late (the phone was locked or closed)? The words saved while the clock ran still count.
+      const { words, total } = letterGridResult(p.possible, late ? play.words : input?.words);
+      return { play: { words, total, possible: p.possible }, score: { words: words.length, total }, solved: dailyLetterGridPoints(total) === 5 };
+    },
+    points: (r) => dailyLetterGridPoints(r.score.total),
   },
 };
 
@@ -154,6 +178,12 @@ export async function dailyPuzzle(db, { FieldValue, Timestamp }, uid, name, data
     if (game === 'dailyCrossword' && action === 'check') {
       if (late || !isSolved(puzzle.grid, cleanFill(data?.fill))) return { solved: false };
       return finish(tx, play.data());
+    }
+
+    // Daily Letter Grid: words are saved as they're found.
+    if (game === 'dailyLetterGrid' && action === 'save') {
+      if (!late) tx.update(playRef, { words: letterGridResult(puzzle.possible, data?.words).words });
+      return { saved: !late };
     }
 
     if (action === 'submit') return finish(tx, play.data());
