@@ -24,6 +24,7 @@ export const GAME_LABELS = {
   cubeCount: 'Cube Count',
   dailyCubes: 'Daily Cubes',
   miniCrossword: 'Mini Crossword',
+  lightTrail: 'Light Trail',
   dailyCrossword: 'Daily Crossword',
   dailyTrivia: 'Daily Trivia',
   dailySprint: 'Daily Sprint',

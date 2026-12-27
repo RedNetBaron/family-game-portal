@@ -21,6 +21,7 @@ export const GAME_NAMES: Record<string, string> = {
   memoryPoker: 'Memory Poker',
   cubeCount: 'Cube Count',
   miniCrossword: 'Mini Crossword',
+  lightTrail: 'Light Trail',
   ...Object.fromEntries(Object.entries(DAILIES).map(([id, d]) => [id, d.name])),
 };
 

@@ -194,6 +194,16 @@ export const HOW_TO: Record<string, HowTo> = {
       'Exact = 10 points plus up to 5 for speed. Off by 1 = 6, off by 2 = 3. Afterward the buried cubes light up in blue.',
     ],
   },
+  'light-trail': {
+    name: 'Light Trail',
+    icon: '/icons/light-trail.png',
+    steps: [
+      'The four buttons light up in a trail. Each one has its own color, shape and sound.',
+      'When it says "Your turn", tap the same trail back in order. Get it right and the trail grows by one light and speeds up a little.',
+      'One wrong tap, or 5 seconds without a tap, and you\u2019re out. Your score is the longest trail you finished.',
+      'Play live and be the last one in, or take turns any time over the next 24 hours. Ties share the place. It works with the sound off too.',
+    ],
+  },
   'memory-poker': {
     name: 'Memory Poker',
     icon: '/icons/memory-poker.png',
@@ -217,6 +227,7 @@ const TYPE_KEYS: Record<string, string> = {
   memoryPoker: 'memory-poker',
   cubeCount: 'cube-count',
   miniCrossword: 'mini-crossword',
+  lightTrail: 'light-trail',
 };
 
 const OPEN_EVENT = 'openhowto';

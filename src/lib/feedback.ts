@@ -66,12 +66,28 @@ const BUZZ: Record<Cue, number | number[]> = {
   win: [60, 50, 60, 50, 180],
 };
 
-function play(cue: Cue) {
+/** Light Trail's four buttons, high to low. */
+const PAD_NOTES = [659, 523, 392, 294];
+
+/** The note of a Light Trail button, for as long as its light is on. */
+export function padTone(pad: number, millis: number, tapped = false) {
+  const p = getPrefs();
+  try {
+    if (p.sound) playNotes([{ f: PAD_NOTES[pad], at: 0, len: millis / 1000, type: 'triangle', vol: 0.18 }]);
+    if (p.vibrate && tapped) buzz('tap');
+  } catch {
+    /* sound or vibration not available */
+  }
+}
+
+const play = (cue: Cue) => playNotes(SOUNDS[cue]);
+
+function playNotes(notes: Note[]) {
   const a = audio();
   if (!a) return;
   if (a.state === 'suspended') a.resume().catch(() => undefined);
   const t0 = a.currentTime + 0.01;
-  for (const n of SOUNDS[cue]) {
+  for (const n of notes) {
     const osc = a.createOscillator();
     const gain = a.createGain();
     osc.type = n.type ?? 'sine';
@@ -131,7 +147,8 @@ export function installTapFeedback() {
     (e) => {
       unlock();
       const el = e.target instanceof Element ? e.target : null;
-      if (!el || !el.closest('.content') || el.closest('.chat')) return;
+      // Light Trail's buttons play their own notes.
+      if (!el || !el.closest('.content') || el.closest('.chat, .lt-pad')) return;
       const hit = el.closest('button, a, [role="button"], .lg-tile, .dw-key');
       if (hit && !(hit as HTMLButtonElement).disabled) cue('tap');
     },
