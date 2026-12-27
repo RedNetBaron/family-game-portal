@@ -1134,6 +1134,9 @@ a.primary.as-button { display: inline-flex; align-items: center; justify-content
   color: var(--gold); font-weight: 700;
 }
 .with-icon > .clip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-head.dated .clip { white-space: normal; line-height: 1.15; }
+/* Daily Letter Grid: the whole board fits above the tab bar on small phones. */
+.daily-page .lg-grid { width: min(100%, 420px, max(260px, calc(100dvh - 335px))); }
 .lg { grid-template-columns: minmax(0, 1fr); }
 @media (max-height: 720px) {
   .lg:has(.xw-grid) { gap: 0.5rem; padding-top: 0.3rem; }
