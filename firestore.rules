@@ -71,6 +71,11 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if false;
     }
+    // Yesterday's top Dailies player(s), picked by the server just after midnight.
+    match /dailyWinners/{day} {
+      allow read: if isMember();
+      allow write: if false;
+    }
 
     // Family Trivia / Mini Crossword "already played" history, so questions and crossword
     // words don't repeat: { used: { key: millis } }. Any member's new game adds to it.
