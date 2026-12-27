@@ -25,6 +25,7 @@ export const ANYTIME_GAMES = [
   'numberTarget',
   'memoryPoker',
   'cubeCount',
+  'lightTrail',
 ];
 
 /**
@@ -32,13 +33,13 @@ export const ANYTIME_GAMES = [
  * (Daily Target goes with Number Target). Letter Grid has no Daily, so it shows every day.
  */
 export const GAMES_WEEK = [
-  ['letterGrid', 'categoryDash', 'trivia', 'numberTarget', 'memoryPoker', 'cubeCount'],
+  ['letterGrid', 'categoryDash', 'trivia', 'lightTrail', 'memoryPoker', 'cubeCount'],
   ['wordGuess', 'miniCrossword', 'letterGrid', 'wordLadder', 'mathSprint', 'cubeCount'],
   ['letterGrid', 'categoryDash', 'wordLadder', 'trivia', 'numberTarget', 'memoryPoker'],
-  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'trivia', 'cubeCount'],
+  ['wordGuess', 'miniCrossword', 'letterGrid', 'lightTrail', 'trivia', 'cubeCount'],
   ['wordGuess', 'letterGrid', 'wordLadder', 'mathSprint', 'numberTarget', 'memoryPoker'],
   ['miniCrossword', 'letterGrid', 'mathSprint', 'numberTarget', 'memoryPoker', 'cubeCount'],
-  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'trivia', 'numberTarget'],
+  ['wordGuess', 'miniCrossword', 'letterGrid', 'categoryDash', 'lightTrail', 'numberTarget'],
 ];
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

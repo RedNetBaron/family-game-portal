@@ -25,6 +25,7 @@ const SETUP_PAGE: Record<string, string> = {
   memoryPoker: 'memory-poker',
   cubeCount: 'cube-count',
   miniCrossword: 'mini-crossword',
+  lightTrail: 'light-trail',
 };
 
 export const ms = (t: { toMillis(): number } | null | undefined) => (t ? t.toMillis() : null);
@@ -252,7 +253,7 @@ export function CloseEarly({ game, member }: { game: BaseGame; member: Member })
   );
 }
 
-export function Lobby({ game, member, joined, what, minPlayers = 1 }: { game: BaseGame; member: Member; joined: boolean; what: string; minPlayers?: number }) {
+export function Lobby({ game, member, joined, what, minPlayers = 1, hostHint }: { game: BaseGame; member: Member; joined: boolean; what: string; minPlayers?: number; hostHint?: string }) {
   const [busy, setBusy] = useState(false);
   const isHost = game.createdBy === member.uid;
   const names = Object.values(game.players);
@@ -261,7 +262,7 @@ export function Lobby({ game, member, joined, what, minPlayers = 1 }: { game: Ba
       <h3>Waiting for players</h3>
       <p className="hint">
         {isHost
-          ? `When everyone is in, press Start. Everyone gets the same ${what} and ${formatDuration(game.seconds)}.`
+          ? hostHint ?? `When everyone is in, press Start. Everyone gets the same ${what} and ${formatDuration(game.seconds)}.`
           : `${game.createdByName} will start the round when everyone is in.`}
       </p>
       <ul className="lg-players">

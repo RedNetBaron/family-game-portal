@@ -22,6 +22,7 @@ import { NumberTargetSetup } from './games/numberTarget/NumberTargetSetup';
 import { MathSprintSetup } from './games/mathSprint/MathSprintSetup';
 import { WordLadderSetup } from './games/wordLadder/WordLadderSetup';
 import { DailyLadder } from './games/wordLadder/DailyLadder';
+import { LightTrailSetup } from './games/lightTrail/LightTrailSetup';
 import { MemoryPokerSetup } from './games/memoryPoker/MemoryPokerSetup';
 import { CubeCountSetup } from './games/cubeCount/CubeCountSetup';
 import { DailyCubes } from './games/cubeCount/DailyCubes';
@@ -123,6 +124,8 @@ function Shell({ member, hash }: { member: Member; hash: string }) {
           <MathSprintSetup member={member} />
         ) : hash === '#/games/word-ladder' ? (
           <WordLadderSetup member={member} />
+        ) : hash === '#/games/light-trail' ? (
+          <LightTrailSetup member={member} />
         ) : hash === '#/games/memory-poker' ? (
           <MemoryPokerSetup member={member} />
         ) : hash === '#/games/mini-crossword' ? (

@@ -41,6 +41,7 @@ const BOARDS = [
   { id: 'cubeCount', label: GAME_LABELS.cubeCount },
   { id: 'dailyCrossword', label: GAME_LABELS.dailyCrossword },
   { id: 'miniCrossword', label: GAME_LABELS.miniCrossword },
+  { id: 'lightTrail', label: GAME_LABELS.lightTrail },
   { id: 'dailyTrivia', label: GAME_LABELS.dailyTrivia },
   { id: 'dailySprint', label: GAME_LABELS.dailySprint },
   { id: 'dailyPoker', label: GAME_LABELS.dailyPoker },
